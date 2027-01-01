@@ -1,0 +1,5 @@
+{
+ "dx": 3.5,
+ "dz": 5.5,
+ "note": "district model -> lidar/OSM registration (scripts/register_district.mjs)"
+}

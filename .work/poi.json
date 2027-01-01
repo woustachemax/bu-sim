@@ -1,0 +1,1892 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.5.0",
+  "osm3s": {
+    "timestamp_osm_base": "2027-01-01T16:06:06Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 815754376,
+  "lat": 42.3517837,
+  "lon": -71.1187216,
+  "tags": {
+    "addr:housenumber": "949",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "fast_food",
+    "brand": "Raising Cane's",
+    "brand:wikidata": "Q7285144",
+    "check_date": "2025-08-02",
+    "cuisine": "chicken",
+    "drive_through": "no",
+    "name": "Raising Cane's",
+    "official_name": "Raising Cane's Chicken Fingers",
+    "takeaway": "yes",
+    "website": "https://raisingcanes.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 1399777740,
+  "lat": 42.3450418,
+  "lon": -71.1009195,
+  "tags": {
+    "attribution": "massDOT",
+    "bench": "yes",
+    "bin": "yes",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "lit": "yes",
+    "name": "Brookline Ave @ Fullerton St",
+    "network": "MBTA",
+    "network:wikidata": "Q171985",
+    "network:wikipedia": "en:Massachusetts Bay Transportation Authority",
+    "operator": "MBTA",
+    "public_transport": "platform",
+    "ref": "1519",
+    "shelter": "yes",
+    "source": "massdot_import_081211",
+    "tactile_paving": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 1399806205,
+  "lat": 42.3450552,
+  "lon": -71.1007287,
+  "tags": {
+    "attribution": "massDOT",
+    "bench": "no",
+    "bin": "no",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "lit": "no",
+    "name": "132 Brookline Ave opp Fullerton St",
+    "network": "MBTA",
+    "network:wikidata": "Q171985",
+    "network:wikipedia": "en:Massachusetts Bay Transportation Authority",
+    "operator": "MBTA",
+    "public_transport": "platform",
+    "ref": "1562",
+    "shelter": "no",
+    "source": "massdot_import_081211",
+    "tactile_paving": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 1455616829,
+  "lat": 42.3493957,
+  "lon": -71.1040558,
+  "tags": {
+    "addr:housenumber": "700",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "check_date": "2026-04-17",
+    "name": "Warren Towers Dining Hall",
+    "opening_hours": "\"No public access\""
+  }
+},
+{
+  "type": "node",
+  "id": 1456423778,
+  "lat": 42.3501535,
+  "lon": -71.1045366,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housename": "College of Arts and Sciences",
+    "addr:housenumber": "685",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "addr:unit": "211",
+    "alt_name": "Einstein Brothers Bagels",
+    "amenity": "fast_food",
+    "branch": "Boston University",
+    "brand": "Einstein Bros. Bagels",
+    "brand:wikidata": "Q5349788",
+    "check_date": "2026-12-14",
+    "cuisine": "bagel",
+    "level": "-1",
+    "name": "Einstein Bros. Bagels",
+    "opening_hours": "Mo-Th 07:30-15:30; Fr 07:30-14:00",
+    "takeaway": "yes",
+    "website": "https://locations.einsteinbros.com/us/ma/boston/725-commonwealth-ave"
+  }
+},
+{
+  "type": "node",
+  "id": 1456474145,
+  "lat": 42.3498593,
+  "lon": -71.1073101,
+  "tags": {
+    "addr:housename": "Nud Pob",
+    "addr:housenumber": "738",
+    "addr:street": "Commonwealth Avenue",
+    "air_conditioning": "yes",
+    "amenity": "restaurant",
+    "check_date": "2026-07-17",
+    "cuisine": "thai",
+    "indoor_seating": "yes",
+    "name": "Nud Pob",
+    "opening_hours": "Mo-Fr 11:00-15:00,16:00-22:00; Sa,Su 00:00-15:00,16:00-22:00",
+    "outdoor_seating": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 1456765698,
+  "lat": 42.3496762,
+  "lon": -71.1063293,
+  "tags": {
+    "addr:housenumber": "728",
+    "addr:postcode": "02215",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "indoor_seating": "yes",
+    "name": "Beijing Cafe",
+    "opening_hours": "Mo-Su 11:00-21:30",
+    "outdoor_seating": "no",
+    "phone": "+1 617-536-1616;+1 617-859-3925",
+    "website": "https://www.beijingcafeusa.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 1456771945,
+  "lat": 42.3515761,
+  "lon": -71.1216991,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "1022",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "contact:facebook": "https://facebook.com/profile.php?id=100042340333598",
+    "contact:instagram": "https://instagram.com/phoviets",
+    "cuisine": "vietnamese",
+    "diet:vegetarian": "no",
+    "email": "phoviets1@gmail.com",
+    "name": "Phở Viet's",
+    "opening_hours": "Su-Mo, We-Th 11:00-20:00; Fr-Sa 11:00-20:30",
+    "phone": "+1-617-562-8828",
+    "website": "https://www.phoviets.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 1972927835,
+  "lat": 42.3506390,
+  "lon": -71.1152653,
+  "tags": {
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "cuisine": "pizza",
+    "designation": "Place to eat/study",
+    "name": "Otto's Pizza",
+    "opening_hours": "Su-We 11:00-22:00; Th-Sa 11:00-24:00"
+  }
+},
+{
+  "type": "node",
+  "id": 1976832138,
+  "lat": 42.3495212,
+  "lon": -71.0999346,
+  "tags": {
+    "addr:city": "Campus Dining Services/Starbucks Coffee",
+    "addr:housenumber": "595",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "cafe",
+    "branch": "Boston Univ. School of Managem",
+    "brand": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "cuisine": "coffee_shop",
+    "designation": "food&study",
+    "internet_access": "wlan",
+    "name": "Starbucks",
+    "official_name": "Starbucks Coffee",
+    "phone": "+1 617-353-1529",
+    "ref": "11890",
+    "source": "experience",
+    "takeaway": "yes",
+    "website": "https://www.starbucks.com/store-locator/store/11890/boston-univ-school-of-managem-595-commonwealth-ave-boston-ma-022151704-us"
+  }
+},
+{
+  "type": "node",
+  "id": 1976956078,
+  "lat": 42.3509315,
+  "lon": -71.1091730,
+  "tags": {
+    "addr:housename": "George Sherman Union",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "cafe",
+    "cuisine": "burger",
+    "name": "Rhett's"
+  }
+},
+{
+  "type": "node",
+  "id": 1977171417,
+  "lat": 42.3485601,
+  "lon": -71.0961765,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "528",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "air_conditioning": "yes",
+    "amenity": "restaurant",
+    "bar": "yes",
+    "contact:instagram": "https://www.instagram.com/eskdboston/",
+    "delivery": "yes",
+    "name": "Blue Ribbon",
+    "opening_hours": "Mo-Th 16:00-22:00; Fr,Sa 16:00-23:00; Su 11:00-16:00,16:00-21:00",
+    "outdoor_seating": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 1977409949,
+  "lat": 42.3493987,
+  "lon": -71.1031365,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "700",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "cafe",
+    "branch": "Boston Univ. Warren Towers",
+    "brand": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "cuisine": "coffee_shop",
+    "name": "Starbucks",
+    "official_name": "Starbucks Coffee",
+    "phone": "+1 617-358-5450",
+    "ref": "7678",
+    "takeaway": "yes",
+    "website": "https://www.starbucks.com/store-locator/store/7678/boston-univ-warren-towers-700-commonwealth-ave-boston-ma-022152522-us"
+  }
+},
+{
+  "type": "node",
+  "id": 1977416124,
+  "lat": 42.3498465,
+  "lon": -71.1072088,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "736",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "air_conditioning": "yes",
+    "amenity": "cafe",
+    "check_date": "2026-07-17",
+    "cuisine": "coffee_shop",
+    "diet:vegan": "yes",
+    "diet:vegetarian": "yes",
+    "indoor_seating": "yes",
+    "internet_access": "wlan",
+    "internet_access:fee": "no",
+    "name": "Pavement Coffee House",
+    "opening_hours": "Mo-Su 07:00-19:00",
+    "outdoor_seating": "yes",
+    "phone": "+16177666048",
+    "source": "local knowledge",
+    "website": "http://www.espressoroyaleboston.com"
+  }
+},
+{
+  "type": "node",
+  "id": 1978317372,
+  "lat": 42.3507339,
+  "lon": -71.1156180,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "888",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "check_date:opening_hours": "2026-10-15",
+    "cuisine": "organic",
+    "name": "Life Alive",
+    "opening_hours": "Mo-Su 07:30-21:00"
+  }
+},
+{
+  "type": "node",
+  "id": 1978954424,
+  "lat": 42.3515113,
+  "lon": -71.1214859,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "1016",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "fast_food",
+    "atm": "yes",
+    "cuisine": "pizza",
+    "diet:vegetarian": "yes",
+    "name": "T. Anthony's",
+    "opening_hours": "Mo-Su 11:00-26:00",
+    "phone": "+1-617-734-7708",
+    "seats": "70",
+    "website": "https://www.tanthonypizzeria.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 2140478568,
+  "lat": 42.3518300,
+  "lon": -71.1194989,
+  "tags": {
+    "addr:housenumber": "967",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "music_venue",
+    "check_date": "2025-08-02",
+    "name": "Paradise Rock Club",
+    "website": "https://thedise.com/",
+    "wikidata": "Q7134354",
+    "wikipedia": "en:Paradise Rock Club"
+  }
+},
+{
+  "type": "node",
+  "id": 2350393263,
+  "lat": 42.3485501,
+  "lon": -71.0963142,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "530",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "air_conditioning": "yes",
+    "alt_name": "Dunkin' Donuts",
+    "amenity": "fast_food",
+    "brand": "Dunkin'",
+    "brand:wikidata": "Q847743",
+    "check_date": "2026-07-17",
+    "contact:website": "https://locations.dunkindonuts.com/en/ma/boston/530-commonwealth-ave/339667",
+    "cuisine": "donut;coffee_shop",
+    "drive_through": "no",
+    "indoor_seating": "yes",
+    "name": "Dunkin'",
+    "opening_hours": "Mo-Th 04:30-21:00; Fr-Sa 04:30-20:00; Su 05:00-21:00",
+    "operator": "Dunkin’ Brands",
+    "outdoor_seating": "no",
+    "phone": "+1-617-236-7673",
+    "ref": "339667",
+    "takeaway": "yes",
+    "website": "https://locations.dunkindonuts.com/en/ma/boston/530-commonwealth-ave/339667",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 2367929358,
+  "lat": 42.3485449,
+  "lon": -71.0966956,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "540",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:website": "https://www.mcdonalds.com/",
+    "brand:wikidata": "Q38076",
+    "check_date": "2026-07-17",
+    "cuisine": "burger",
+    "indoor_seating": "yes",
+    "internet_access": "wlan",
+    "name": "McDonald's",
+    "opening_hours": "Mo-Sa 06:00-24:00; Su 07:00-24:00",
+    "outdoor_seating": "no",
+    "phone": "+1 617-778-5228",
+    "takeaway": "yes",
+    "website": "https://www.mcdonalds.com/us/en-us/location/17677.html"
+  }
+},
+{
+  "type": "node",
+  "id": 3445717462,
+  "lat": 42.3509016,
+  "lon": -71.1168128,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "976",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "check_date": "2026-07-17",
+    "cuisine": "mexican",
+    "name": "Sunset Cantina",
+    "not:brand:wikidata": "Q62112489",
+    "opening_hours": "11:00-01:00",
+    "phone": "+16177318646",
+    "website": "https://www.sunsetboston.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 3445730526,
+  "lat": 42.3521499,
+  "lon": -71.1219581,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "1033",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "check_date": "2026-07-17",
+    "cuisine": "thai",
+    "delivery": "yes",
+    "name": "Brown Sugar Cafe",
+    "opening_hours": "11:00-15:00;16:00-22:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4630571055,
+  "lat": 42.3506920,
+  "lon": -71.1087809,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "775",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "cafe",
+    "branch": "Boston Univ. George Sherman Union",
+    "brand": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "cuisine": "coffee_shop",
+    "name": "Starbucks",
+    "official_name": "Starbucks Coffee",
+    "phone": "+1 617-353-2991",
+    "takeaway": "yes",
+    "website": "https://www.starbucks.com/store-locator/store/18455/boston-univ-george-sherman-un-775-commonwealth-ave-boston-ma-022151401-us"
+  }
+},
+{
+  "type": "node",
+  "id": 4630612325,
+  "lat": 42.3495449,
+  "lon": -71.1048178,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "700",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "air_conditioning": "yes",
+    "amenity": "fast_food",
+    "brand": "Subway",
+    "brand:wikidata": "Q244457",
+    "check_date": "2025-06-02",
+    "cuisine": "sandwich",
+    "diet:vegan": "yes",
+    "diet:vegetarian": "yes",
+    "indoor_seating": "no",
+    "level": "0",
+    "name": "Subway",
+    "opening_hours": "Mo-Su 09:00-12:00",
+    "outdoor_seating": "no",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "phone": "+1 617-353-5305",
+    "takeaway": "yes",
+    "website": "https://restaurants.subway.com/united-states/ma/boston/700-commonwealth-avenue"
+  }
+},
+{
+  "type": "node",
+  "id": 4727413216,
+  "lat": 42.3518417,
+  "lon": -71.1243464,
+  "tags": {
+    "addr:housenumber": "1098",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "cuisine": "cajun;seafood",
+    "name": "Holly Crab",
+    "website": "http://hollycrab.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 4738685923,
+  "lat": 42.3495709,
+  "lon": -71.1053904,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "708",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "brand": "Insomnia Cookies",
+    "brand:wikidata": "Q16997024",
+    "cuisine": "snack",
+    "delivery": "yes",
+    "name": "Insomnia Cookies",
+    "opening_hours": "Mo-We 11:00-03:00; Sa 12:00-03:00; Su 12:00-01:00",
+    "phone": "+1 877 632 6654",
+    "shop": "pastry",
+    "smoking": "no",
+    "takeaway": "only",
+    "website": "https://insomniacookies.com/goto/store/1072"
+  }
+},
+{
+  "type": "node",
+  "id": 4738685924,
+  "lat": 42.3495951,
+  "lon": -71.1055778,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "712",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "capacity": "20",
+    "check_date": "2025-06-09",
+    "cuisine": "greek;pizza",
+    "indoor_seating": "yes",
+    "name": "University Grill and Pizza",
+    "opening_hours": "10:00-22:00",
+    "outdoor_seating": "no",
+    "smoking": "no",
+    "takeaway": "yes",
+    "website": "https://ugrillboston.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 4738704880,
+  "lat": 42.3496292,
+  "lon": -71.1059547,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "722",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "bar",
+    "ele": "-1",
+    "indoor_seating": "yes",
+    "name": "Dugout Cafe",
+    "opening_hours": "11:30-02:00",
+    "outdoor_seating": "no",
+    "phone": "+1 617 247 8656",
+    "smoking": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 4738734574,
+  "lat": 42.3494125,
+  "lon": -71.1033215,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "700",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "capacity": "15",
+    "check_date": "2025-06-09",
+    "cuisine": "asian",
+    "ele": "0",
+    "name": "Basho Express",
+    "opening_hours": "11:00-21:00",
+    "phone": "+1 617 358 2881",
+    "smoking": "no",
+    "takeaway": "yes",
+    "website": "https://www.bu.edu/dining/where-to-eat/retail-dining/basho-express/"
+  }
+},
+{
+  "type": "node",
+  "id": 5911925351,
+  "lat": 42.3521424,
+  "lon": -71.1218521,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "1031",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "internet_cafe",
+    "internet_access": "yes",
+    "name": "Balance Patch",
+    "opening_hours": "Mo-Fr 14:00-02:00; Sa 12:00-02:00; Su 12:00-24:00",
+    "outdoor_seating": "no",
+    "smoking": "outside",
+    "website": "https://balancepatch.com"
+  }
+},
+{
+  "type": "node",
+  "id": 6562318030,
+  "lat": 42.3454510,
+  "lon": -71.1001214,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "126",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Brookline Avenue",
+    "brand": "Marshalls",
+    "brand:wikidata": "Q15903261",
+    "name": "Marshalls",
+    "shop": "department_store"
+  }
+},
+{
+  "type": "node",
+  "id": 7185571085,
+  "lat": 42.3522328,
+  "lon": -71.1226813,
+  "tags": {
+    "addr:city": "Allston",
+    "addr:housenumber": "1047",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "cafe",
+    "brand": "Caffè Nero",
+    "brand:wikidata": "Q675808",
+    "check_date": "2026-07-17",
+    "cuisine": "coffee_shop",
+    "internet_access": "wlan",
+    "internet_access:fee": "no",
+    "name": "Caffè Nero",
+    "opening_hours": "Mo-Fr 06:30-19:00, Sa-Su 07:00-19:00",
+    "phone": "+1-617-941-7510",
+    "takeaway": "yes",
+    "website": "https://www.caffenero.com/us/stores"
+  }
+},
+{
+  "type": "node",
+  "id": 7599402961,
+  "lat": 42.3492818,
+  "lon": -71.0962619,
+  "tags": {
+    "advertising": "sign",
+    "direction": "245;65",
+    "height": "43",
+    "lit": "yes",
+    "name": "Citgo Sign",
+    "operator": "Citgo",
+    "support": "wall_mounted",
+    "tourism": "attraction",
+    "visibility": "area",
+    "wikidata": "Q28450571",
+    "wikipedia": "en:Boston Citgo sign"
+  }
+},
+{
+  "type": "node",
+  "id": 7603989922,
+  "lat": 42.3461510,
+  "lon": -71.0956990,
+  "tags": {
+    "artist:wikidata": "Q4777004",
+    "artist:wikipedia": "en:Antonio Tobias Mendez",
+    "artist_name": "Antonio Tobias Mendez",
+    "artwork_type": "statue",
+    "description": "Ted Williams (9), Bobby Doerr (1), Johnny Pesky (6), and Dom DiMaggio (7)",
+    "material": "bronze",
+    "name": "Teammates",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 7603989923,
+  "lat": 42.3460830,
+  "lon": -71.0959390,
+  "tags": {
+    "artist:wikidata": "Q4777004",
+    "artist:wikipedia": "en:Antonio Tobias Mendez",
+    "artist_name": "Antonio Tobias Mendez",
+    "artwork_type": "statue",
+    "description": "Carl Yastrzemski (8) \"Yaz\"",
+    "material": "bronze",
+    "name": "Yaz",
+    "subject:wikidata": "Q956100",
+    "subject:wikimedia_commons": "File:Carl_Yastrzemski_1976.jpg",
+    "subject:wikipedia": "en:Carl Yastrzemski",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 7603989928,
+  "lat": 42.3460563,
+  "lon": -71.0960381,
+  "tags": {
+    "artist_name": "Franc Talarico",
+    "artwork_type": "statue",
+    "description": "Ted Williams (9)",
+    "material": "bronze",
+    "name": "Ted Williams",
+    "subject:wikidata": "Q172478",
+    "subject:wikimedia_commons": "File:Portrait_of_Boston_Red_Sox_legend_Ted_Williams_Sarasota,_Florida.jpg",
+    "subject:wikipedia": "en:Ted Williams",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 7711828668,
+  "lat": 42.3462769,
+  "lon": -71.0910513,
+  "tags": {
+    "artist_name": "Daniel Chester French",
+    "artwork_type": "bust",
+    "inscription": "JOHN BOYLE O'REILLY\n1844-1890\nPOET PATRIOT ORATOR",
+    "material": "bronze",
+    "name": "John Boyle O'Reilly Memorial",
+    "start_date": "1896",
+    "subject:wikidata": "Q12064924",
+    "subject:wikipedia": "en:John Boyle O'Reilly",
+    "tourism": "artwork",
+    "wikidata": "Q75262430",
+    "wikimedia_commons": "File:John Boyle O'Reilly Memorial - Boston, MA - IMG 2994.JPG",
+    "wikipedia": "en:John Boyle O'Reilly Memorial"
+  }
+},
+{
+  "type": "node",
+  "id": 7722540581,
+  "lat": 42.3511347,
+  "lon": -71.0940928,
+  "tags": {
+    "artist_name": "Silvia Lopez Chavez",
+    "artwork_type": "mural",
+    "contact:instagram": "https://www.instagram.com/silvialopezchavez/",
+    "contact:website": "https://www.silvialopezchavez.com/#/public-art-patterned-behavior-mural/",
+    "name": "Patterned Behavior",
+    "tourism": "artwork",
+    "website": "https://www.nowandthere.org/patternedbehavior"
+  }
+},
+{
+  "type": "node",
+  "id": 7727717180,
+  "lat": 42.3511623,
+  "lon": -71.1061309,
+  "tags": {
+    "artist_name": "Russell Jacques",
+    "artwork_type": "sculpture",
+    "material": "steel",
+    "name": "Counterpoint",
+    "tourism": "artwork",
+    "website": "https://www.russelljacques.com/sculptures_installations_counterpointbw.html"
+  }
+},
+{
+  "type": "node",
+  "id": 7745030899,
+  "lat": 42.3514103,
+  "lon": -71.1049091,
+  "tags": {
+    "artist_name": "Solei",
+    "artwork_type": "installation",
+    "name": "Rain River",
+    "tourism": "artwork",
+    "website": "https://www.soleiarts.com/copy-of-bardo-mural-1"
+  }
+},
+{
+  "type": "node",
+  "id": 7745030908,
+  "lat": 42.3509666,
+  "lon": -71.0985999,
+  "tags": {
+    "artist_name": "Sophy Tuttle",
+    "artwork_type": "installation",
+    "contact:instagram": "https://www.instagram.com/sophytuttle/",
+    "contact:website": "https://sophytuttle.com/habitation/",
+    "name": "Habitation",
+    "start_date": "2019",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 7763953675,
+  "lat": 42.3488507,
+  "lon": -71.1002989,
+  "tags": {
+    "artist_name": "Sergio Castillo",
+    "artwork_type": "sculpture",
+    "image": "https://www.flickr.com/photos/97737584@N08/9077595478",
+    "material": "metal",
+    "name": "Explosion",
+    "tourism": "artwork",
+    "website": "https://www.bu.edu/bridge/archive/2004/10-15/explosion.html"
+  }
+},
+{
+  "type": "node",
+  "id": 7770229545,
+  "lat": 42.3516932,
+  "lon": -71.1183386,
+  "tags": {
+    "artist_name": "Armand LaMontagne",
+    "artwork_type": "statue",
+    "material": "bronze",
+    "name": "Harry Agganis",
+    "subject:wikidata": "Q3559737",
+    "subject:wikimedia_commons": "File:Harry_Agganis_55_Topps-152.jpg",
+    "subject:wikipedia": "en:Harry Agganis",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 7775144117,
+  "lat": 42.3485475,
+  "lon": -71.0942315,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "484",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "check_date": "2025-06-21",
+    "cuisine": "indian",
+    "diet:gluten_free": "yes",
+    "diet:vegan": "yes",
+    "diet:vegetarian": "yes",
+    "fax": "+1-617-267-4477",
+    "indoor_seating": "yes",
+    "name": "India Quality",
+    "opening_hours": "Mo-Fr 11:30-15:00,17:00-22:30; Sa,Su 11:30-22:30",
+    "outdoor_seating": "no",
+    "phone": "+1-617-267-4499",
+    "start_date": "1983",
+    "toilets:wheelchair": "no",
+    "website": "https://indiaquality.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 7776200190,
+  "lat": 42.3485727,
+  "lon": -71.0936767,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "472",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "delivery": "yes",
+    "indoor_seating": "yes",
+    "name": "Cafe 472",
+    "opening_hours": "Mo-Su 11:00-23:59",
+    "outdoor_seating": "yes",
+    "phone": "+1-617-236-4949",
+    "takeaway": "yes",
+    "website": "https://www.bostoncafe472.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 7776200191,
+  "lat": 42.3485631,
+  "lon": -71.0938602,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "476",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "bar",
+    "brewery": "yes",
+    "contact:facebook": "https://www.facebook.com/thekenmoreBOS/",
+    "contact:instagram": "https://www.instagram.com/thekenmoreboston/",
+    "email": "thekenmore476@gmail.com",
+    "indoor_seating": "yes",
+    "min_age": "21",
+    "name": "The Kenmore",
+    "opening_hours": "Mo-We 11:00-01:00, Su 10:00-01:00, Th-Sa 11:00-02:00",
+    "outdoor_seating": "yes",
+    "phone": "+1-617-266-6662",
+    "website": "https://www.thekenmorebar.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 7841433992,
+  "lat": 42.3474541,
+  "lon": -71.0923068,
+  "tags": {
+    "artist_name": "Artists For Humanity",
+    "artwork_type": "mural",
+    "contact:phone": "+1-617-268-7620",
+    "contact:website": "http://afhboston.org/",
+    "covered": "yes",
+    "direction": "0",
+    "height": "4",
+    "length": "26",
+    "level": "0",
+    "location": "wall",
+    "material": "concrete",
+    "name": "Alignment",
+    "start_date": "2016",
+    "tourism": "artwork",
+    "website": "https://www.youtube.com/watch?v=sBwbsREmy1M"
+  }
+},
+{
+  "type": "node",
+  "id": 7848309390,
+  "lat": 42.3503100,
+  "lon": -71.0988594,
+  "tags": {
+    "artist_name": "George Greenamyer",
+    "artwork_type": "installation",
+    "direction": "185",
+    "material": "steel",
+    "name": "Provincetown Wheels",
+    "ref": "IAS 87740081",
+    "tourism": "artwork",
+    "website": "https://collections.si.edu/search/detail/edanmdm:siris_ari_299681?q=IAS+87740081&record=1&hlterm=IAS%2B87740081"
+  }
+},
+{
+  "type": "node",
+  "id": 8984917797,
+  "lat": 42.3518625,
+  "lon": -71.1242769,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "1096",
+    "addr:postcode": "02134",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "check_date": "2024-10-25",
+    "cuisine": "american;sandwich",
+    "diet:vegetarian": "yes",
+    "name": "Rhythm 'N Wraps",
+    "opening_hours": "Tu-Sa 11:00-20:00; Su 11:00-19:00",
+    "phone": "+1-617-556-4144",
+    "website": "https://www.rhythmnwraps.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 9342177337,
+  "lat": 42.3506458,
+  "lon": -71.1143618,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "872",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "fast_food",
+    "brand": "Taco Bell",
+    "brand:wikidata": "Q111972226",
+    "cuisine": "tex-mex",
+    "name": "Taco Bell Cantina",
+    "opening_hours": "Su-Th 09:00-23:00; Fr-Sa 09:00-24:00",
+    "phone": "+16179067204",
+    "takeaway": "yes",
+    "website": "https://locations.tacobell.com/ma/brookline/872-commonwealth-avenue.html"
+  }
+},
+{
+  "type": "node",
+  "id": 9349874899,
+  "lat": 42.3518752,
+  "lon": -71.1241231,
+  "tags": {
+    "addr:housenumber": "1092",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "cafe",
+    "check_date": "2026-12-03",
+    "name": "Phinista Cafe",
+    "phone": "+1-978-854-0706"
+  }
+},
+{
+  "type": "node",
+  "id": 9349909552,
+  "lat": 42.3525926,
+  "lon": -71.1237969,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "1065",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "cafe",
+    "branch": "Star Market Boston 3588",
+    "brand": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "cuisine": "coffee_shop",
+    "name": "Starbucks",
+    "official_name": "Starbucks Coffee",
+    "phone": "+1 617-783-5878",
+    "ref": "1018482",
+    "takeaway": "yes",
+    "website": "https://www.starbucks.com/store-locator/store/1018482/star-market-boston-3588-1065-commonwealth-avenue-boston-ma-02215-us"
+  }
+},
+{
+  "type": "node",
+  "id": 9488437322,
+  "lat": 42.3503752,
+  "lon": -71.1064981,
+  "tags": {
+    "artist_name": "Sergio Castillo",
+    "historic": "memorial",
+    "inscription": "To the memory of Martin Luther King, Jr. 1929 - 1968",
+    "material": "metal",
+    "memorial": "sculpture",
+    "name": "Free at Last",
+    "subject": "Martin Luther King Jr.",
+    "subject:wikidata": "Q8027",
+    "year_of_construction": "1975"
+  }
+},
+{
+  "type": "node",
+  "id": 9632177977,
+  "lat": 42.3547781,
+  "lon": -71.1027059,
+  "tags": {
+    "artist_name": "Tony Smith",
+    "artwork_type": "sculpture",
+    "name": "For Marjorie",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 10879354491,
+  "lat": 42.3473648,
+  "lon": -71.1005236,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "5",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "David Ortiz Drive",
+    "fee": "yes",
+    "leisure": "sports_centre",
+    "level": "1",
+    "name": "Central Rock Gym Fenway",
+    "short_name": "CRG Fenway",
+    "sport": "climbing",
+    "website": "https://centralrockgym.com/fenway/",
+    "wikidata": "Q118220463"
+  }
+},
+{
+  "type": "node",
+  "id": 11165170305,
+  "lat": 42.3517484,
+  "lon": -71.1189076,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "957",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "addr:unit": "2",
+    "amenity": "fast_food",
+    "check_date": "2025-08-02",
+    "contact:facebook": "eateljefes",
+    "contact:instagram": "eateljefes",
+    "contact:twitter": "eateljefes",
+    "cuisine": "american;mexican",
+    "email": "BostonUniversity@eljefestaqueria.com",
+    "name": "El Jefe's Taqueria",
+    "opening_hours": "Mo-Su 08:00-01:00",
+    "phone": "+1 617-530-1327",
+    "website": "https://www.eljefestaqueria.com/bu"
+  }
+},
+{
+  "type": "node",
+  "id": 11263821084,
+  "lat": 42.3496106,
+  "lon": -71.1056579,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "714",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "cuisine": "crepe;sandwich;kebab;breakfast",
+    "name": "Crispy Crêpes Café"
+  }
+},
+{
+  "type": "node",
+  "id": 12176937757,
+  "lat": 42.3507499,
+  "lon": -71.1092657,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "775",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "fast_food",
+    "brand": "Panda Express",
+    "brand:wikidata": "Q1358690",
+    "cuisine": "chinese",
+    "drive_through": "no",
+    "internet_access": "yes",
+    "internet_access:fee": "no",
+    "internet_access:ssid": "BU Guest (unencrypted)",
+    "name": "Panda Express",
+    "note": "Credit or Debit card only if ordering at kiosk; No Panda Rewards; No online ordering.",
+    "opening_hours": "Mo-Th 11:00-20:00; Fr 11:00-19:00; Sa-Su 11:30-19:00",
+    "payment:cash": "yes",
+    "source": "survey",
+    "takeaway": "yes",
+    "website": "https://www.pandaexpress.com/locations/ma/boston/1398"
+  }
+},
+{
+  "type": "node",
+  "id": 12537497375,
+  "lat": 42.3500518,
+  "lon": -71.1148804,
+  "tags": {
+    "addr:city": "Brookline",
+    "addr:housenumber": "880",
+    "addr:postcode": "02446",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "addr:unit": "B",
+    "branch": "Brookline",
+    "indoor": "yes",
+    "leisure": "sports_centre",
+    "name": "Rock Spot Climbing",
+    "opening_hours": "Mo-Fr 11:00-23:00; Sa,Su 10:00-23:00",
+    "operator": "Rock Spot Climbing",
+    "operator:type": "private",
+    "phone": "+1-617-651-4757",
+    "sport": "climbing",
+    "website": "https://brookline.rockspotclimbing.com"
+  }
+},
+{
+  "type": "node",
+  "id": 12941649581,
+  "lat": 42.3510575,
+  "lon": -71.1044170,
+  "tags": {
+    "artist_name": "Virgil Oertle",
+    "artwork_type": "statue",
+    "check_date": "2025-06-20",
+    "material": "bronze",
+    "name": "Rhett",
+    "start_date": "2019",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 12943202989,
+  "lat": 42.3509196,
+  "lon": -71.1084936,
+  "tags": {
+    "artist_name": "Gregg LeFevre",
+    "artwork_type": "sculpture",
+    "name": "Untitled Sculpture",
+    "operator": "Boston University",
+    "start_date": "1974",
+    "tourism": "artwork"
+  }
+},
+{
+  "type": "node",
+  "id": 13043786524,
+  "lat": 42.3517741,
+  "lon": -71.1191393,
+  "tags": {
+    "addr:housenumber": "961",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "check_date": "2025-08-02",
+    "cuisine": "indian",
+    "name": "Boston Halal"
+  }
+},
+{
+  "type": "node",
+  "id": 14023097958,
+  "lat": 42.3515374,
+  "lon": -71.1216438,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "1020",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "fast_food",
+    "brand": "Jimmy John's",
+    "brand:wikidata": "Q1689380",
+    "cuisine": "sandwich",
+    "name": "Jimmy John's",
+    "official_name": "Jimmy John's Gourmet Sandwiches",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 14480101346,
+  "lat": 42.3516114,
+  "lon": -71.1222074,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "1032",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "cuisine": "asian",
+    "name": "Jumbo Seafood Brookline",
+    "opening_hours": "Mo-Th 11:00-22:00; Fr 11:00-23:00; Sa 10:00-23:00; Su 10:00-22:00",
+    "website": "https://jumboseafoodbrookline.com",
+    "website:menu": "https://jumboseafoodbrookline.com/menu"
+  }
+},
+{
+  "type": "node",
+  "id": 14480101347,
+  "lat": 42.3516181,
+  "lon": -71.1219320,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "1026",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "addr:unit": "A",
+    "amenity": "restaurant",
+    "cuisine": "asian",
+    "email": "info@bapstreet.com",
+    "name": "BapStreet Kimbap",
+    "opening_hours": "We-Mo 11:00-20:00",
+    "phone": "+1-857-400-1040",
+    "website": "https://www.bapstreet.com/",
+    "website:menu": "https://www.bapstreet.com/menu"
+  }
+},
+{
+  "type": "node",
+  "id": 14480101348,
+  "lat": 42.3515913,
+  "lon": -71.1218751,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "1026",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "cafe",
+    "cuisine": "bubble_tea",
+    "name": "ChaHalo Boston",
+    "phone": "+1-857-222-8070"
+  }
+},
+{
+  "type": "node",
+  "id": 14480101349,
+  "lat": 42.3515687,
+  "lon": -71.1218185,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "1022",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "fast_food",
+    "brand": "Popeyes",
+    "brand:wikidata": "Q1330910",
+    "cuisine": "chicken",
+    "name": "Popeyes",
+    "official_name": "Popeyes Louisiana Kitchen",
+    "opening_hours": "Mo-Su 10:00-24:00",
+    "phone": "+1-617-860-1124",
+    "takeaway": "yes",
+    "website": "https://www.popeyes.com/store-locator/store/restaurant_888058"
+  }
+},
+{
+  "type": "node",
+  "id": 14480101350,
+  "lat": 42.3516056,
+  "lon": -71.1217529,
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "1024",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "fast_food",
+    "cuisine": "chicken",
+    "name": "Fiya Hen"
+  }
+},
+{
+  "type": "way",
+  "id": 8615262,
+  "center": {
+    "lat": 42.3560031,
+    "lon": -71.1108793
+  },
+  "tags": {
+    "attribution": "Office of Geographic and Environmental Information (MassGIS)",
+    "condition": "fair",
+    "cycleway:both": "no",
+    "highway": "residential",
+    "lanes": "1",
+    "massgis:way_id": "190747",
+    "maxspeed": "25 mph",
+    "name": "Rockingham Street",
+    "parking:both": "no",
+    "parking:both:restriction": "no_stopping",
+    "sidewalk:both": "separate",
+    "source": "massgis_import_v0.1_20071008165629",
+    "surface": "asphalt",
+    "width": "12.2"
+  }
+},
+{
+  "type": "way",
+  "id": 8615492,
+  "center": {
+    "lat": 42.3558477,
+    "lon": -71.1108248
+  },
+  "tags": {
+    "attribution": "Office of Geographic and Environmental Information (MassGIS)",
+    "condition": "fair",
+    "cycleway:both": "no",
+    "highway": "residential",
+    "lanes": "1",
+    "massgis:way_id": "146391",
+    "maxspeed": "25 mph",
+    "name": "Rockingham Place",
+    "parking:both": "no",
+    "parking:both:restriction": "no_stopping",
+    "sidewalk": "no",
+    "source": "massgis_import_v0.1_20071008165629",
+    "surface": "asphalt",
+    "width": "5.5"
+  }
+},
+{
+  "type": "way",
+  "id": 8646352,
+  "center": {
+    "lat": 42.3454507,
+    "lon": -71.1019529
+  },
+  "tags": {
+    "attribution": "Office of Geographic and Environmental Information (MassGIS)",
+    "bicycle": "yes",
+    "condition": "good",
+    "cycleway:both": "no",
+    "highway": "unclassified",
+    "lanes": "2",
+    "massgis:way_id": "191181",
+    "maxspeed": "25 mph",
+    "name": "Fullerton Street",
+    "oneway": "no",
+    "sidewalk:both": "separate",
+    "source": "massgis_import_v0.1_20071008193615",
+    "surface": "asphalt",
+    "width": "12.8"
+  }
+},
+{
+  "type": "way",
+  "id": 8646651,
+  "center": {
+    "lat": 42.3534895,
+    "lon": -71.1174514
+  },
+  "tags": {
+    "attribution": "Office of Geographic and Environmental Information (MassGIS)",
+    "cycleway:both": "no",
+    "highway": "residential",
+    "lanes": "2",
+    "massgis:way_id": "35",
+    "maxspeed": "25 mph",
+    "name": "Harry Agganis Way",
+    "name:etymology:wikidata": "Q3559737",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "source": "massgis_import_v0.1_20071008193615",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 8647902,
+  "center": {
+    "lat": 42.3513913,
+    "lon": -71.1249009
+  },
+  "tags": {
+    "attribution": "Office of Geographic and Environmental Information (MassGIS)",
+    "condition": "good",
+    "highway": "tertiary",
+    "lanes": "2",
+    "massgis:way_id": "131707",
+    "maxspeed": "20 mph",
+    "name": "Fuller Street",
+    "sidewalk:both": "separate",
+    "source": "massgis_import_v0.1_20071008193615",
+    "surface": "asphalt",
+    "width": "14.0"
+  }
+},
+{
+  "type": "way",
+  "id": 8647919,
+  "center": {
+    "lat": 42.3452662,
+    "lon": -71.1016385
+  },
+  "tags": {
+    "attribution": "Office of Geographic and Environmental Information (MassGIS)",
+    "bicycle": "yes",
+    "condition": "good",
+    "cycleway:left": "shared_lane",
+    "cycleway:left:lane": "pictogram",
+    "cycleway:right": "lane",
+    "highway": "unclassified",
+    "lanes": "3",
+    "lanes:backward": "2",
+    "lanes:forward": "1",
+    "massgis:way_id": "191181",
+    "maxspeed": "25 mph",
+    "name": "Fullerton Street",
+    "oneway": "no",
+    "sidewalk:both": "separate",
+    "source": "massgis_import_v0.1_20071008193615",
+    "surface": "asphalt",
+    "width": "12.8"
+  }
+},
+{
+  "type": "way",
+  "id": 8814866,
+  "center": {
+    "lat": 42.3504653,
+    "lon": -71.1246885
+  },
+  "tags": {
+    "attribution": "Office of Geographic and Environmental Information (MassGIS)",
+    "condition": "good",
+    "highway": "tertiary",
+    "lanes": "2",
+    "massgis:way_id": "145239",
+    "maxspeed": "20 mph",
+    "name": "Fuller Street",
+    "sidewalk:both": "separate",
+    "source": "massgis_import_v0.1_20071009101959",
+    "surface": "asphalt",
+    "width": "12.2"
+  }
+},
+{
+  "type": "way",
+  "id": 8814934,
+  "center": {
+    "lat": 42.3482950,
+    "lon": -71.1253200
+  },
+  "tags": {
+    "attribution": "Office of Geographic and Environmental Information (MassGIS)",
+    "condition": "good",
+    "highway": "tertiary",
+    "lanes": "1",
+    "massgis:way_id": "145239",
+    "maxspeed": "20 mph",
+    "name": "Fuller Street",
+    "oneway": "yes",
+    "sidewalk:both": "separate",
+    "source": "massgis_import_v0.1_20071009101959",
+    "surface": "asphalt",
+    "width": "12.2"
+  }
+},
+{
+  "type": "way",
+  "id": 102384832,
+  "center": {
+    "lat": 42.3522154,
+    "lon": -71.1177354
+  },
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "925",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "alt_name": "Jack Parker Rink",
+    "building": "university",
+    "capacity": "6150",
+    "check_date": "2025-06-02",
+    "design:ref": "https://www.cannondesign.com/our-work/work/boston-university-fitness-and-recreation-center-and-agganis-arena/",
+    "email": "arena@bu.edu",
+    "fax": "+1-617-358-7007",
+    "fee": "yes",
+    "leisure": "stadium",
+    "name": "Agganis Arena",
+    "operator": "Boston University",
+    "phone": "+1-617-358-7000",
+    "roof:shape": "flat",
+    "source:alt_name": "https://goterriers.com/sports/2016/6/13/facilities-parker-rink-html.aspx?id=396",
+    "sport": "ice_hockey",
+    "start_date": "2003",
+    "website": "https://www.agganisarena.com/",
+    "wheelchair": "yes",
+    "wikidata": "Q4692179",
+    "wikipedia": "en:Agganis Arena"
+  }
+},
+{
+  "type": "way",
+  "id": 328056586,
+  "center": {
+    "lat": 42.3503577,
+    "lon": -71.1064995
+  },
+  "tags": {
+    "leisure": "outdoor_seating",
+    "name": "Marsh Plaza",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 485218323,
+  "center": {
+    "lat": 42.3493176,
+    "lon": -71.1038870
+  },
+  "tags": {
+    "addr:housenumber": "700",
+    "addr:street": "Commonwealth Avenue",
+    "building:levels": "18",
+    "building:part": "yes",
+    "name": "Marshall Tower"
+  }
+},
+{
+  "type": "way",
+  "id": 822774159,
+  "center": {
+    "lat": 42.3451871,
+    "lon": -71.1013741
+  },
+  "tags": {
+    "footway": "sidewalk",
+    "highway": "footway",
+    "lit": "yes",
+    "name": "Fullerton Street",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 835388358,
+  "center": {
+    "lat": 42.3454927,
+    "lon": -71.1019115
+  },
+  "tags": {
+    "footway": "sidewalk",
+    "highway": "footway",
+    "name": "Fullerton Street",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 923633437,
+  "center": {
+    "lat": 42.3514347,
+    "lon": -71.1185294
+  },
+  "tags": {
+    "attribution": "Office of Geographic and Environmental Information (MassGIS)",
+    "check_date:sidewalk": "2026-12-22",
+    "condition": "fair",
+    "cycleway:both": "no",
+    "highway": "residential",
+    "lanes": "2",
+    "lit": "yes",
+    "massgis:way_id": "116501",
+    "maxspeed": "25 mph",
+    "name": "Harry Agganis Way",
+    "name:etymology:wikidata": "Q3559737",
+    "old_name": "Braves Field Loop",
+    "oneway": "no",
+    "railway": "abandoned",
+    "sidewalk:left": "separate",
+    "sidewalk:right": "no",
+    "source": "massgis_import_v0.1_20071008193615",
+    "surface": "asphalt",
+    "width": "19.5"
+  }
+},
+{
+  "type": "way",
+  "id": 1007090937,
+  "center": {
+    "lat": 42.3506661,
+    "lon": -71.1064316
+  },
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "735",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "place_of_worship",
+    "architect": "Ralph Adams Cram",
+    "building": "church",
+    "check_date": "2025-06-09",
+    "contact:instagram": "https://www.instagram.com/bumarshchapel/",
+    "ele": "3",
+    "email": "chapel@bu.edu",
+    "gnis:feature_id": "1971497",
+    "name": "Marsh Chapel",
+    "official_name": "Daniel Lash Marsh Chapel",
+    "operator": "Boston University",
+    "phone": "+1-617-353-3560",
+    "religion": "christian",
+    "start_date": "1950",
+    "website": "https://www.bu.edu/chapel/",
+    "wikidata": "Q4948178",
+    "wikipedia": "en:Marsh Chapel"
+  }
+},
+{
+  "type": "way",
+  "id": 1291588522,
+  "center": {
+    "lat": 42.3455728,
+    "lon": -71.1020511
+  },
+  "tags": {
+    "crossing": "uncontrolled",
+    "crossing:island": "no",
+    "crossing:markings": "yes",
+    "footway": "crossing",
+    "highway": "footway",
+    "name": "Fullerton Street",
+    "surface": "asphalt",
+    "tactile_paving": "partial"
+  }
+},
+{
+  "type": "way",
+  "id": 1291588523,
+  "center": {
+    "lat": 42.3454096,
+    "lon": -71.1017686
+  },
+  "tags": {
+    "crossing": "uncontrolled",
+    "crossing:island": "no",
+    "crossing:markings": "yes",
+    "footway": "crossing",
+    "highway": "footway",
+    "name": "Fullerton Street",
+    "surface": "asphalt",
+    "tactile_paving": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1366032444,
+  "center": {
+    "lat": 42.3450926,
+    "lon": -71.1015378
+  },
+  "tags": {
+    "footway": "sidewalk",
+    "highway": "footway",
+    "name": "Fullerton Street",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1454034176,
+  "center": {
+    "lat": 42.3526760,
+    "lon": -71.1158224
+  },
+  "tags": {
+    "attribution": "Office of Geographic and Environmental Information (MassGIS)",
+    "cycleway:both": "no",
+    "highway": "residential",
+    "lanes": "2",
+    "massgis:way_id": "35",
+    "maxspeed": "25 mph",
+    "name": "Harry Agganis Way",
+    "name:etymology:wikidata": "Q3559737",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "source": "massgis_import_v0.1_20071008193615",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1454034177,
+  "center": {
+    "lat": 42.3530846,
+    "lon": -71.1165251
+  },
+  "tags": {
+    "attribution": "Office of Geographic and Environmental Information (MassGIS)",
+    "cycleway:both": "no",
+    "highway": "residential",
+    "lanes": "2",
+    "massgis:way_id": "35",
+    "maxspeed": "25 mph",
+    "name": "Harry Agganis Way",
+    "name:etymology:wikidata": "Q3559737",
+    "sidewalk": "no",
+    "source": "massgis_import_v0.1_20071008193615",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1526641055,
+  "center": {
+    "lat": 42.3450286,
+    "lon": -71.1012229
+  },
+  "tags": {
+    "attribution": "Office of Geographic and Environmental Information (MassGIS)",
+    "bicycle": "yes",
+    "condition": "good",
+    "cycleway:left": "shared_lane",
+    "cycleway:left:lane": "pictogram",
+    "cycleway:right": "lane",
+    "highway": "unclassified",
+    "lanes": "3",
+    "lanes:backward": "2",
+    "lanes:forward": "1",
+    "massgis:way_id": "191181",
+    "maxspeed": "25 mph",
+    "name": "Fullerton Street",
+    "oneway": "no",
+    "sidewalk:both": "separate",
+    "source": "massgis_import_v0.1_20071008193615",
+    "surface": "asphalt",
+    "turn:lanes:backward": "|right",
+    "width": "12.8"
+  }
+},
+{
+  "type": "way",
+  "id": 1563657701,
+  "center": {
+    "lat": 42.3508931,
+    "lon": -71.1035825
+  },
+  "tags": {
+    "amenity": "bar",
+    "building": "yes",
+    "name": "Fuller's Pub"
+  }
+},
+{
+  "type": "way",
+  "id": 1591461914,
+  "center": {
+    "lat": 42.3526088,
+    "lon": -71.1182626
+  },
+  "tags": {
+    "attribution": "Office of Geographic and Environmental Information (MassGIS)",
+    "condition": "fair",
+    "cycleway:both": "no",
+    "highway": "residential",
+    "lanes": "2",
+    "lit": "yes",
+    "massgis:way_id": "116501",
+    "maxspeed": "25 mph",
+    "name": "Harry Agganis Way",
+    "name:etymology:wikidata": "Q3559737",
+    "old_name": "Braves Field Loop",
+    "oneway": "no",
+    "railway": "abandoned",
+    "sidewalk:both": "separate",
+    "sidewalk:left": "separate",
+    "sidewalk:right": "no",
+    "source": "massgis_import_v0.1_20071008193615",
+    "surface": "asphalt",
+    "width": "19.5"
+  }
+},
+{
+  "type": "relation",
+  "id": 9686032,
+  "center": {
+    "lat": 42.3497799,
+    "lon": -71.1016122
+  },
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "627",
+    "addr:postcode": "02215",
+    "addr:state": "MA",
+    "addr:street": "Commonwealth Avenue",
+    "amenity": "restaurant",
+    "building": "retail",
+    "cuisine": "thai",
+    "indoor_seating": "yes",
+    "name": "Noodle Street",
+    "phone": "+1-617-536-3100",
+    "type": "multipolygon",
+    "website": "https://noodlestreet.com/"
+  }
+}
+
+  ]
+}

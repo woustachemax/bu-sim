@@ -1,0 +1,43 @@
+{
+ "bridge": {
+  "done": true,
+  "seconds": 110.3,
+  "avgFps": 51.4,
+  "p1LowFps": 31.8,
+  "spikes": 0,
+  "stuck": [],
+  "popinFrames": 0,
+  "captions": [
+   "Marsh Plaza",
+   "School of Theology",
+   "BU Bridge"
+  ],
+  "end": [
+   -338.2,
+   3.9,
+   -276.9
+  ],
+  "errors": []
+ },
+ "fenway": {
+  "done": true,
+  "seconds": 184.1,
+  "avgFps": 49.9,
+  "p1LowFps": 30.9,
+  "spikes": 4,
+  "stuck": [],
+  "popinFrames": 0,
+  "captions": [
+   "Marsh Plaza",
+   "College of Arts and Sciences",
+   "Center for Integrated Life Sciences and Engineering",
+   "Questrom School of Business"
+  ],
+  "end": [
+   697.2,
+   -2.2,
+   384.8
+  ],
+  "errors": []
+ }
+}

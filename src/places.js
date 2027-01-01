@@ -1,0 +1,51 @@
+// Landmark list for the Places panel and the guided tour.
+// `building` must match a building name in campus.json (labels from scripts/build_data.py OVERRIDES).
+// az = compass direction the camera sits at (0 = south of target, 90 = east), el = elevation in degrees.
+export const PLACES = [
+    { title: 'Marsh Plaza', special: 'plaza', kind: 'Plaza', dist: 170, az: 20, el: 30, tour: true },
+    { title: 'Marsh Chapel', building: 'Marsh Chapel', kind: 'Chapel', dist: 130, az: 10, el: 22 },
+    { title: 'College of Arts & Sciences', building: 'College of Arts and Sciences', kind: 'CAS', dist: 220, az: -20, el: 28, tour: true },
+    { title: 'Mugar Memorial Library', building: 'Mugar Memorial Library', kind: 'Library', dist: 200, az: 30, el: 28 },
+    { title: 'BU Law Tower', building: 'BU Law Tower', kind: 'School of Law', dist: 280, az: 60, el: 20, tour: true },
+    { title: 'George Sherman Union', building: 'George Sherman Union', kind: 'GSU', dist: 190, az: 20, el: 30 },
+    { title: 'BU Beach', special: 'beach', kind: 'Lawn', dist: 260, az: 170, el: 28, tour: true },
+    { title: 'Center for Computing & Data Sciences', building: 'Center for Computing & Data Sciences', kind: 'CDS', dist: 300, az: 20, el: 18, tour: true },
+    { title: 'Warren Towers', building: 'Warren Towers', kind: 'Residence', dist: 320, az: 20, el: 22, tour: true },
+    { title: 'Questrom School of Business', building: 'Questrom School of Business', kind: 'Questrom', dist: 220, az: 160, el: 26 },
+    { title: 'Photonics Center', building: 'Photonics Center', kind: 'Research', dist: 220, az: 40, el: 24 },
+    { title: 'Myles Standish Hall', building: 'Myles Standish Hall', kind: 'Residence', dist: 220, az: 20, el: 24 },
+    { title: 'Citgo Sign', special: 'citgo', kind: 'Kenmore Square', dist: 260, az: -80, el: 14, tour: true },
+    { title: 'The Castle', building: 'Dahod Family Alumni Center at the Castle', kind: 'Bay State Road', dist: 120, az: 170, el: 30 },
+    { title: 'FitRec', building: 'FitRec', kind: 'Recreation', dist: 260, az: 20, el: 26 },
+    { title: 'Agganis Arena', building: 'Agganis Arena', kind: 'West Campus', dist: 300, az: 10, el: 26, tour: true },
+    { title: 'StuVi II', building: 'StuVi II', kind: 'Student Village', dist: 380, az: 160, el: 14, tour: true },
+    { title: 'Nickerson Field', special: 'field', kind: 'West Campus', dist: 360, az: 30, el: 30 },
+    { title: 'BU Bridge', special: 'road', road: 'Boston University Bridge', kind: 'Bridge', dist: 320, az: 120, el: 20, tour: true },
+]
+
+// Short, factual notes. Keyed by the name shown on the card.
+export const BLURBS = {
+    'Marsh Plaza': 'The center of campus on Commonwealth Avenue. The "Free at Last" sculpture of 50 doves in flight honors Martin Luther King Jr. (GRS\'55, Hon.\'59). Students traditionally avoid stepping on the BU seal.',
+    'Marsh Chapel': 'BU\'s nondenominational chapel, facing Marsh Plaza. Martin Luther King Jr. worshipped here while earning his PhD at BU.',
+    'College of Arts and Sciences': 'CAS at 725 Commonwealth Avenue, the long Collegiate Gothic core of the Charles River Campus.',
+    'Mugar Memorial Library': 'BU\'s main library, designed by Josep Lluís Sert. Home of the Howard Gotlieb Archival Research Center.',
+    'BU Law Tower': 'Josep Lluís Sert\'s 1960s concrete tower at 765 Commonwealth Avenue, home to the School of Law.',
+    'George Sherman Union': 'The GSU: student union, food court and the Metcalf Ballroom, part of Sert\'s ensemble with Mugar and the Law Tower.',
+    'BU Beach': 'The lawn between Bay State Road and Storrow Drive.',
+    'Center for Computing & Data Sciences': 'The "Jenga" building: 19 stories of stacked, cantilevered blocks, completed in 2022. BU\'s tallest building, designed to run without fossil fuels.',
+    'Warren Towers': 'Three 18-story towers (Fairfield, Marshall and Shields) on a four-story base, housing about 1,800 students, mostly first-years.',
+    'Questrom School of Business': 'The Rafik B. Hariri Building at 595 Commonwealth Avenue, home of the Questrom School of Business.',
+    'Photonics Center': 'Research center at 8 Saint Mary\'s Street for optics, photonics and engineering.',
+    'Myles Standish Hall': 'A former 1920s hotel in Kenmore Square, now a residence hall.',
+    'Citgo Sign': 'Installed above Kenmore Square in 1965. It is visible from Fenway Park over the Green Monster.',
+    'The Castle': 'A Tudor Revival mansion on Bay State Road, now the Dahod Family Alumni Center.',
+    'Dahod Family Alumni Center at the Castle': 'A Tudor Revival mansion on Bay State Road, now the Dahod Family Alumni Center.',
+    'FitRec': 'The Fitness & Recreation Center: pools, a lazy river, climbing wall and track.',
+    'Agganis Arena': 'Home of Terrier hockey, named for Harry Agganis, "The Golden Greek." Seats about 6,300 for hockey.',
+    'StuVi II': 'Student Village II, a 26-story residence tower on West Campus.',
+    'StuVi I': 'Student Village I at 10 Buick Street, apartment-style student housing on West Campus.',
+    'Nickerson Field': 'BU\'s outdoor stadium, built on the site of Braves Field, once home of the Boston Braves.',
+    'BU Bridge': 'Connects BU to Cambridge. A boat on the Charles can pass under a train on the Grand Junction line, which passes under the road deck.',
+    'Kilachand Hall': 'Residence hall on Bay State Road, home of the Kilachand Honors College.',
+    'Metcalf Science Center': 'Science labs and classrooms at 590 Commonwealth Avenue.',
+}

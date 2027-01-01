@@ -1,0 +1,25 @@
+bridge wp 0/9 at -0.1,0.5,34.7
+bridge wp 1/9 at -13.2,0.1,42.4
+bridge wp 2/9 at -97.9,0.1,30.3
+bridge wp 3/9 at -182.5,0.2,17.4
+bridge wp 4/9 at -257,1.8,4.5
+bridge wp 5/9 at -327.9,3.6,-6.1
+bridge wp 6/9 at -347.6,4.1,-27.5
+bridge wp 7/9 at -351.8,5.2,-77.9
+bridge wp 8/9 at -346.2,4.7,-176.8
+bridge wp 9/9 at -338.2,3.9,-276.9
+bridge {"done":true,"seconds":110.3,"avgFps":45.3,"p1LowFps":22.5,"spikes":4,"stuck":[],"popinFrames":0,"captions":["Marsh Plaza","School of Theology","BU Bridge"],"end":[-338.2,3.9,-276.9],"errors":[]}
+fenway wp 0/12 at 2.7,0.4,35.3
+fenway wp 1/12 at 8.6,0.3,42
+fenway wp 2/12 at 122,0.5,79
+fenway wp 3/12 at 301.7,0,109.8
+fenway wp 4/12 at 386.7,0,123.8
+fenway wp 5/12 at 605,-2,159.4
+fenway wp 6/12 at 691.7,0.2,173.6
+fenway wp 7/12 at 757.3,0.2,189.5
+fenway wp 8/12 at 766.7,0.3,228.5
+fenway wp 9/12 at 746.3,2,260
+fenway wp 10/12 at 701,-2.1,318.8
+fenway wp 11/12 at 663.8,2.3,369.7
+fenway wp 12/12 at 697.2,-2.2,384.8
+fenway {"done":true,"seconds":184,"avgFps":50.8,"p1LowFps":22.1,"spikes":35,"stuck":[],"popinFrames":0,"captions":["Marsh Plaza","College of Arts and Sciences","Center for Integrated Life Sciences and Engineering","Questrom School of Business"],"end":[697.2,-2.2,384.8],"errors":[]}

@@ -1,0 +1,92 @@
+[
+ {
+  "id": "asphalt_02",
+  "name": "Asphalt 02",
+  "authors": "Rob Tuytel",
+  "size_mm": [
+   3000.000238418579,
+   3000
+  ]
+ },
+ {
+  "id": "asphalt_04",
+  "name": "Asphalt 04",
+  "authors": "Jenelle van Heerden, Sergej Majboroda",
+  "size_mm": [
+   4039.9999618530273,
+   4039.9999618530273
+  ]
+ },
+ {
+  "id": "concrete_pavement",
+  "name": "Concrete Pavement",
+  "authors": "Charlotte Baglioni",
+  "size_mm": [
+   1800.0000715255737,
+   1800.0000715255737
+  ]
+ },
+ {
+  "id": "red_brick_floor",
+  "name": "Red Brick Floor",
+  "authors": "Charlotte Baglioni",
+  "size_mm": [
+   1919.9999570846558,
+   1919.9999570846558
+  ]
+ },
+ {
+  "id": "red_brick",
+  "name": "Red Brick",
+  "authors": "Rob Tuytel",
+  "size_mm": [
+   1399.999976158142,
+   1399.999976158142
+  ]
+ },
+ {
+  "id": "large_sandstone_blocks_01",
+  "name": "Large Sandstone Blocks 01",
+  "authors": "Rob Tuytel",
+  "size_mm": [
+   3000,
+   3000
+  ]
+ },
+ {
+  "id": "concrete_wall_008",
+  "name": "Concrete Wall 008",
+  "authors": "Dario Barresi, Charlotte Baglioni",
+  "size_mm": [
+   2710.0000381469727,
+   2710.0000381469727
+  ]
+ },
+ {
+  "id": "grey_roof_01",
+  "name": "Grey Roof 01",
+  "authors": "Rob Tuytel",
+  "size_mm": [
+   8000,
+   8000
+  ]
+ },
+ {
+  "id": "granite_tile_04",
+  "name": "Granite Tile 04",
+  "authors": "Amal Kumar",
+  "size_mm": [
+   2000,
+   2000
+  ]
+ },
+ {
+  "id": "leafy_grass",
+  "name": "Leafy Grass",
+  "authors": "Charlotte Baglioni",
+  "size_mm": [
+   2000,
+   2000
+  ]
+ }
+]

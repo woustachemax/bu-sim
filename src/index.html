@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BU Simulator</title>
+    <meta name="description" content="BU Simulator: walk and fly around Boston University's Charles River Campus in 3D.">
+    <meta property="og:title" content="BU Simulator">
+    <meta name="application-name" content="BU Simulator">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <canvas class="webgl"></canvas>
+    <div id="labels"></div>
+    <div id="placeCaption"></div>
+
+    <div id="loader">
+        <div class="loader-inner">
+            <div class="brand-big">BU <span>Simulator</span></div>
+            <div class="bar"><div class="fill" id="loadFill"></div></div>
+            <div class="loader-step" id="loadStep">Fetching map data</div>
+        </div>
+    </div>
+
+    <header class="hud top-left">
+        <div class="brand">BU <span>Simulator</span></div>
+    </header>
+
+    <nav class="hud top-right">
+        <div class="seg" id="modeSeg">
+            <button data-mode="orbit" title="Aerial view (O)">Aerial</button>
+            <button data-mode="walk" class="active" title="Walk (W)">Walk</button>
+            <button data-mode="tour" title="Guided flyover (T)">Tour</button>
+        </div>
+        <button class="chip" id="labelsBtn" title="Toggle labels (L)">Labels</button>
+        <button class="chip" id="placesBtn" title="Landmarks (P)">Places</button>
+        <button class="chip" id="helpBtn" title="Controls (H)">?</button>
+    </nav>
+
+    <aside class="hud panel" id="places">
+        <h3>Landmarks</h3>
+        <ul id="placeList"></ul>
+    </aside>
+
+    <section class="hud card" id="info" hidden>
+        <button class="close" id="infoClose">×</button>
+        <div class="tag" id="infoTag">Boston University</div>
+        <h2 id="infoName"></h2>
+        <div class="meta" id="infoMeta"></div>
+        <p id="infoBlurb"></p>
+    </section>
+
+    <footer class="hud bottom">
+        <div class="time">
+            <span class="clock" id="clock">6:45 PM</span>
+            <input type="range" id="timeSlider" min="4" max="23.9" step="0.05" value="18.75">
+            <div class="presets">
+                <button data-h="6.2">Sunrise</button>
+                <button data-h="12.8">Noon</button>
+                <button data-h="18.75">Golden</button>
+                <button data-h="21.5">Night</button>
+            </div>
+        </div>
+    </footer>
+
+    <div class="hud minimap">
+        <canvas id="minimap"></canvas>
+        <canvas id="minimapOverlay"></canvas>
+    </div>
+
+    <div class="modal" id="help" hidden>
+        <div class="modal-inner">
+            <h2>Controls</h2>
+            <table>
+                <tr><td>Aerial</td><td>Left-drag pan · Right-drag rotate · Scroll zoom</td></tr>
+                <tr><td>Walk</td><td>Click to look · WASD move · Shift run · Space jump · V first or third person · Esc release</td></tr>
+                <tr><td>Click a building</td><td>Open its info card</td></tr>
+                <tr><td>Minimap</td><td>Click to jump anywhere</td></tr>
+                <tr><td>Keys</td><td>O aerial · W walk · T tour · L labels · P places · N toggle night</td></tr>
+            </table>
+            <p class="fine">Map data © OpenStreetMap contributors (ODbL). Terrain from USGS 3DEP lidar.
+                Sky lighting from Poly Haven (CC0). 1 unit = 1 metre.
+                Not affiliated with Boston University.</p>
+            <button class="chip" id="helpClose">Got it</button>
+        </div>
+    </div>
+
+    <div class="attribution">© OpenStreetMap contributors · Not affiliated with Boston University</div>
+    <a class="madeby" href="https://github.com/woustachemax" target="_blank" rel="noopener">Made with love by woustachemax</a>
+
+    <script type="module" src="./script.js"></script>
+</body>
+</html>
