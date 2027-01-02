@@ -3,8 +3,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 
 export class TileStreamer {
-    constructor({ scene, renderer, waterMaterial, materials = null, loadRadius = 1100, unloadRadius = 1450, maxConcurrent = 4, detailRadius = 320 }) {
-        Object.assign(this, { scene, renderer, waterMaterial, materials, loadRadius, unloadRadius, maxConcurrent, detailRadius })
+    constructor({ scene, renderer, waterMaterial, materials = null, loadRadius = 1100, unloadRadius = 1450, maxConcurrent = 4, detailRadius = 320, cuts = [] }) {
+        Object.assign(this, { scene, renderer, waterMaterial, materials, loadRadius, unloadRadius, maxConcurrent, detailRadius, cuts })
         this.loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
         this.tiles = []
         this.loading = 0
@@ -14,6 +14,36 @@ export class TileStreamer {
         this.pickables = new Set()
         this.aniso = renderer.capabilities.getMaxAnisotropy()
         this.onChange = null
+        this.fade = { uFadeA: { value: new THREE.Vector3() }, uFadeB: { value: new THREE.Vector3() }, uFadeOn: { value: 0 } }
+    }
+
+    fadeFoliage(mat, k = 1) {
+        if (mat.userData.fade) return
+        mat.userData.fade = true
+        const u = this.fade, prev = mat.onBeforeCompile
+        mat.onBeforeCompile = (sh, r) => {
+            prev?.call(mat, sh, r)
+            Object.assign(sh.uniforms, u)
+            sh.vertexShader = 'varying vec3 vFW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+                vec4 fw = vec4(transformed, 1.0);
+                #ifdef USE_INSTANCING
+                fw = instanceMatrix * fw;
+                #endif
+                vFW = (modelMatrix * fw).xyz;`)
+            sh.fragmentShader = 'varying vec3 vFW;\nuniform vec3 uFadeA;\nuniform vec3 uFadeB;\nuniform float uFadeOn;\n' + sh.fragmentShader.replace('void main() {', `void main() {
+                if (uFadeOn > 0.5) {
+                    vec3 ab = uFadeB - uFadeA;
+                    float t = clamp(dot(vFW - uFadeA, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0);
+                    float d = length(vFW - (uFadeA + ab * t));
+                    ${k === 'solid' ? `float keep = max(smoothstep(0.45, 0.95, d), smoothstep(0.8, 0.96, t)) * smoothstep(0.25, 0.8, length(vFW - uFadeA));` : `float r = mix(1.6, 2.6, t) * ${(+k).toFixed(2)};
+                    float keep = smoothstep(r * 0.55, r, d) * smoothstep(0.6, 2.2, length(vFW - uFadeA));`}
+                    float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+                    if (keep < 0.999 && dither > keep) discard;
+                }`)
+        }
+        const key = mat.customProgramCacheKey?.bind(mat)
+        mat.customProgramCacheKey = () => (key ? key() : '') + 'fade' + k
+        mat.needsUpdate = true
     }
 
     async init(url = '/tiles/manifest.json') {
@@ -74,6 +104,7 @@ export class TileStreamer {
             t.details = []
             t.trees = []
             t.treeShadows = null
+            root.updateMatrixWorld(true)
             root.traverse((o) => { this._prepare(o); if (o.userData.detail) t.details.push(o); if (o.isInstancedMesh) t.trees.push(o) })
             t.detailsOn = true
             if (t.state === 'loading') {
@@ -91,9 +122,52 @@ export class TileStreamer {
         return t.promise
     }
 
+    _inCut(x, z, y, pick) {
+        for (const c of this.cuts) {
+            if (!pick(c) || y > c.ymax) continue
+            let inside = false
+            const r = c.ring
+            for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+                if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) inside = !inside
+            }
+            if (inside) return true
+        }
+        return false
+    }
+
+    _applyCuts(o, kind) {
+        if (!this.cuts.length) return
+        if (o.isInstancedMesh && kind === 'trees') {
+            const m = new THREE.Matrix4(), p = new THREE.Vector3(), zero = new THREE.Matrix4().makeScale(0, 0, 0)
+            let hit = false
+            for (let i = 0; i < o.count; i++) {
+                o.getMatrixAt(i, m)
+                p.setFromMatrixPosition(m).applyMatrix4(o.matrixWorld)
+                if (this._inCut(p.x, p.z, -Infinity, c => c.trees)) { o.setMatrixAt(i, zero); hit = true }
+            }
+            if (hit) o.instanceMatrix.needsUpdate = true
+            return
+        }
+        if (kind !== 'osmb' || o.isInstancedMesh) return
+        const g = o.geometry, pos = g.attributes.position
+        const idx = g.index ? g.index.array : Array.from({ length: pos.count }, (_, i) => i)
+        const v = new THREE.Vector3(), c = new THREE.Vector3()
+        const keep = []
+        let cut = 0
+        for (let i = 0; i < idx.length; i += 3) {
+            c.set(0, 0, 0)
+            for (let k = 0; k < 3; k++) c.add(v.fromBufferAttribute(pos, idx[i + k]).applyMatrix4(o.matrixWorld))
+            c.multiplyScalar(1 / 3)
+            if (this._inCut(c.x, c.z, c.y, () => true)) { cut++; continue }
+            keep.push(idx[i], idx[i + 1], idx[i + 2])
+        }
+        if (cut) { g.setIndex(keep); g.computeBoundingSphere(); g.computeBoundingBox() }
+    }
+
     _prepare(o) {
         if (!o.isMesh) return
         const kind = o.userData.kind || o.parent?.userData?.kind
+        this._applyCuts(o, kind)
         const matName = o.material?.name || ''
         if (matName === 'b2_water' && this.waterMaterial) {
             o.material = this.waterMaterial
@@ -106,6 +180,8 @@ export class TileStreamer {
         if (kind === 'markings' || kind === 'kerb' || kind === 'props' || kind === 'skirt') o.userData.detail = true
         if (o.isInstancedMesh) { o.castShadow = true; o.frustumCulled = true; o.computeBoundingSphere() }
         if (this.materials) this.materials.replace(o)
+        if (kind === 'trees' && o.material) this.fadeFoliage(o.material, /leaf/i.test(o.material.name) ? 1 : 0.45)
+        else if (o.material && !o.isInstancedMesh && !['terrain', 'ground', 'water', 'markings', 'kerb', 'skirt'].includes(kind) && o.material !== this.waterMaterial) this.fadeFoliage(o.material, 'solid')
         const m = o.material
         if (m) {
             if (m.map) m.map.anisotropy = this.aniso

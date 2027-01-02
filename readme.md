@@ -51,8 +51,7 @@ Made with love by [woustachemax](https://github.com/woustachemax).
 - Leafy Grass by Charlotte Baglioni
 
 ### Models
-- Student character: Michelle from the three.js examples (mixamo.com character, Adobe Mixamo licence), `static/models/student.glb`.
-- Idle, walk and run motion: Soldier animations from the three.js examples (Mixamo), `static/models/anims.glb`, retargeted at load.
+- Student character: "Hoodie Teen" (rigged, with walk and run) by Grab3D, CC0 1.0, https://grab3d.com/models/characters/hoodie-teen/. AI-assisted asset (Meshy base mesh, reworked in Blender). Decimated and resized for the web as `static/models/student.glb`. The standing idle is generated at load.
 - Cars, district and hero buildings: the Blender track (`~/scratch/bu-models`).
 - Free at Last (Sergio Castillo, 1975) and Rhett: modelled in Blender by `scripts/blender/free_at_last.py` and `scripts/blender/rhett.py`.
 

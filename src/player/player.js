@@ -5,9 +5,12 @@ const STEP = 1 / 120
 const GRAVITY = -24
 const RADIUS = 0.32
 const HEIGHT = 1.78
-const WALK = 2.1, RUN = 5.6, JUMP = 6.0
-const IDLE_FRAME = +(new URLSearchParams(location.search).get('idleframe') ?? 9)
+const WALK = 1.55, RUN = 5.6, JUMP = 6.0
 const UP = new THREE.Vector3(0, 1, 0)
+const CAM_MIN = 1.15
+const CAM_RAYS = [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.24], [0, -0.24]]
+const THIN = /free_at_last|flock|rhett|bench|lamp|post|pole|rail|fence|sign|bollard|bike|hydrant|chair|towel|leaf|trunk|iron|bed/i
+const isThin = (m) => !m || m.small || ['props', 'trees', 'foliage', 'label', 'bed'].includes(m.kind) || THIN.test(m.parent) || THIN.test(m.name) || THIN.test(m.mat)
 
 export class Player {
     constructor({ scene, camera, collision, heightAt, dom, boundary = null }) {
@@ -37,6 +40,8 @@ export class Player {
         this.cap = new THREE.Vector3()
         this.tmp = new THREE.Vector3()
         this.camPos = new THREE.Vector3()
+        this.camCur = 4.2
+        this._pivot = new THREE.Vector3(); this._right = new THREE.Vector3(); this._back = new THREE.Vector3(); this._up = new THREE.Vector3(); this._rayO = new THREE.Vector3(); this._look = new THREE.Vector3()
         this.air = 0
         this.group = new THREE.Group()
         this.group.name = 'player'
@@ -44,39 +49,33 @@ export class Player {
         this._bind()
     }
 
-    async load(url = '/models/student.glb', animUrl = '/models/anims.glb') {
-        const loader = new GLTFLoader()
-        const [gltf, anims] = await Promise.all([loader.loadAsync(url), loader.loadAsync(animUrl)])
+    async load(url = '/models/student.glb') {
+        const gltf = await new GLTFLoader().loadAsync(url)
         const model = gltf.scene
         model.updateMatrixWorld(true)
-        anims.scene.updateMatrixWorld(true)
-        const names = new Set()
-        model.traverse(o => { if (o.isBone) names.add(o.name) })
-        const restM = new Map(), restS = new Map()
-        model.traverse(o => { if (o.isBone) restM.set(o.name, o.quaternion.clone()) })
-        for (const t of anims.animations.find(a => a.name === 'TPose').tracks) {
-            const [node, prop] = t.name.split('.')
-            if (prop === 'quaternion') restS.set(node, new THREE.Quaternion().fromArray(t.values, 0))
-        }
-        const qa = new THREE.Quaternion(), qd = new THREE.Quaternion()
-        const clip = (n) => {
-            const c = anims.animations.find(a => a.name === n).clone()
-            c.tracks = c.tracks.filter(t => {
-                const [node, prop] = t.name.split('.')
-                if (!names.has(node) || prop !== 'quaternion') return false
-                if (!/Hips$/.test(node)) return true
-                const rm = restM.get(node), inv = (restS.get(node) || rm).clone().invert(), v = t.values
-                for (let i = 0; i < v.length; i += 4) { qa.fromArray(v, i); qd.copy(inv).multiply(qa); qa.copy(rm).multiply(qd); qa.toArray(v, i) }
-                return true
-            })
+        const box = new THREE.Box3().setFromObject(model)
+        model.scale.multiplyScalar(HEIGHT / (box.max.y - box.min.y))
+        model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false } })
+        this.bones = {}
+        model.traverse(o => { if (o.isBone) this.bones[o.name.replace('mixamorig', '').replace(':', '')] = o })
+        model.updateMatrixWorld(true)
+        const hipsRest = this.bones.Hips.position.clone()
+        const inPlace = (c) => {
+            c = c.clone()
+            for (const t of c.tracks) {
+                if (!/Hips\.position$/.test(t.name)) continue
+                const v = t.values
+                let y0 = 0
+                for (let i = 1; i < v.length; i += 3) y0 += v[i]
+                y0 /= v.length / 3
+                for (let i = 0; i < v.length; i += 3) { v[i] = hipsRest.x; v[i + 1] = hipsRest.y + (v[i + 1] - y0); v[i + 2] = hipsRest.z }
+            }
+            c.tracks = c.tracks.filter(t => !/\.scale$/.test(t.name))
             return c
         }
-        const walkClip = clip('Walk'), fps = 30
-        const built = { Idle: THREE.AnimationUtils.subclip(walkClip, 'Idle', IDLE_FRAME, IDLE_FRAME + 1, fps), Walk: walkClip, Run: clip('Run') }
-        const box = new THREE.Box3().setFromObject(model)
-        const h = box.max.y - box.min.y
-        model.scale.multiplyScalar(HEIGHT / h)
-        model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false } })
+        const find = (n) => gltf.animations.find(a => a.name.toLowerCase() === n)
+        const built = { Idle: this._idleClip(model), Walk: inPlace(find('walk')), Run: inPlace(find('run')) }
+        built.Idle.name = 'Idle'; built.Walk.name = 'Walk'; built.Run.name = 'Run'
         this.model = model
         this.group.add(model)
         this.mixer = new THREE.AnimationMixer(model)
@@ -87,15 +86,122 @@ export class Player {
             a.setEffectiveWeight(n === 'Idle' ? 1 : 0)
             this.actions[n] = a
         }
-        this.bones = {}
-        model.traverse(o => { if (o.isBone) this.bones[o.name.replace('mixamorig', '').replace(':', '')] = o })
+        const toe0 = this._lowest('Idle')
+        for (const n of ['Walk', 'Run']) {
+            const dy = (this._lowest(n) - toe0) / this.bones.Hips.parent.getWorldScale(new THREE.Vector3()).y
+            const t = built[n].tracks.find(t => /Hips\.position$/.test(t.name))
+            if (t) for (let i = 1; i < t.values.length; i += 3) t.values[i] -= dy
+        }
+        this.stride = { Walk: this._stride('Walk'), Run: this._stride('Run') }
         this.weights = { Idle: 1, Walk: 0, Run: 0 }
         this.clips = { run: built.Run, idle: built.Idle, walk: built.Walk }
+        for (const n of ['Idle', 'Walk', 'Run']) this.actions[n].setEffectiveWeight(n === 'Idle' ? 1 : 0).time = 0
         this.mixer.update(0)
         model.updateMatrixWorld(true)
         const b2 = new THREE.Box3().setFromObject(model)
         model.position.y -= b2.min.y - this.group.position.y
         this.baseModelY = model.position.y
+    }
+
+    _idleClip(model) {
+        const b = this.bones
+        const world = (o) => o.getWorldPosition(new THREE.Vector3())
+        const fwd = b.headfront ? world(b.headfront).sub(world(b.Head)).setY(0).normalize() : new THREE.Vector3(0, 0, 1)
+        const down = new THREE.Vector3(0, -1, 0)
+        const rest = new Map()
+        model.traverse(o => { if (o.isBone) rest.set(o, o.quaternion.clone()) })
+        const aim = (bone, child, dir) => {
+            bone.updateWorldMatrix(true, false)
+            const from = world(child).sub(world(bone)).normalize()
+            const wq = bone.getWorldQuaternion(new THREE.Quaternion())
+            const pq = bone.parent.getWorldQuaternion(new THREE.Quaternion())
+            const turn = new THREE.Quaternion().setFromUnitVectors(from, dir.clone().normalize())
+            bone.quaternion.copy(pq.invert().multiply(turn).multiply(wq))
+            bone.updateWorldMatrix(false, true)
+        }
+        const pose = {}
+        for (const side of ['Left', 'Right']) {
+            const arm = b[side + 'Arm'], fore = b[side + 'ForeArm'], hand = b[side + 'Hand']
+            if (!arm || !fore || !hand) continue
+            const out = world(arm).sub(world(b.Hips)).setY(0)
+            out.sub(fwd.clone().multiplyScalar(out.dot(fwd))).normalize()
+            aim(arm, fore, down.clone().addScaledVector(out, 0.13).addScaledVector(fwd, 0.04))
+            aim(fore, hand, down.clone().addScaledVector(out, 0.06).addScaledVector(fwd, 0.2))
+            pose[arm.name] = arm.quaternion.clone()
+            pose[fore.name] = fore.quaternion.clone()
+        }
+        for (const [o, q] of rest) { if (!pose[o.name]) continue; o.quaternion.copy(q) }
+        model.updateMatrixWorld(true)
+        const T = 4.8, N = 9, times = Array.from({ length: N }, (_, i) => (i / (N - 1)) * T)
+        const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize()
+        const tracks = []
+        const track = (bone, fn) => {
+            if (!bone) return
+            const base = pose[bone.name] || rest.get(bone)
+            const pq = bone.parent.getWorldQuaternion(new THREE.Quaternion()), ipq = pq.clone().invert()
+            const v = []
+            for (const t of times) {
+                const w = fn((t / T) * Math.PI * 2)
+                const q = ipq.clone().multiply(w).multiply(pq).multiply(base)
+                q.toArray(v, v.length)
+            }
+            tracks.push(new THREE.QuaternionKeyframeTrack(bone.name + '.quaternion', times, v))
+        }
+        const rot = (axis, a) => new THREE.Quaternion().setFromAxisAngle(axis, a)
+        track(b.Hips, (p) => rot(fwd, Math.sin(p) * 0.012))
+        track(b.Spine02, (p) => rot(right, Math.sin(p * 2) * 0.008))
+        track(b.Spine01, (p) => rot(right, Math.sin(p * 2) * 0.01).multiply(rot(fwd, -Math.sin(p) * 0.01)))
+        track(b.Spine, (p) => rot(right, Math.sin(p * 2 + 0.4) * 0.012))
+        track(b.neck, (p) => rot(new THREE.Vector3(0, 1, 0), Math.sin(p) * 0.03))
+        track(b.Head, (p) => rot(right, Math.sin(p * 2 + 1) * 0.015))
+        for (const side of ['Left', 'Right']) {
+            const s = side === 'Left' ? 1 : -1
+            track(b[side + 'Arm'], (p) => rot(right, -Math.sin(p * 2 + 0.6) * 0.02).multiply(rot(fwd, s * Math.sin(p) * 0.01)))
+            track(b[side + 'ForeArm'], () => new THREE.Quaternion())
+        }
+        return new THREE.AnimationClip('Idle', T, tracks)
+    }
+
+    _lowest(name) {
+        const a = this.actions[name], clip = a.getClip(), b = this.bones
+        for (const n of ['Idle', 'Walk', 'Run']) this.actions[n].setEffectiveWeight(n === name ? 1 : 0)
+        const p = new THREE.Vector3()
+        let lo = Infinity
+        for (let i = 0; i < 32; i++) {
+            a.time = clip.duration * i / 32
+            this.mixer.update(0)
+            this.model.updateMatrixWorld(true)
+            let m = Infinity
+            for (const n of ['LeftToeBase', 'RightToeBase', 'LeftFoot', 'RightFoot']) if (b[n]) m = Math.min(m, b[n].getWorldPosition(p).y)
+            lo = Math.min(lo, m)
+        }
+        return lo
+    }
+
+    _stride(name) {
+        const a = this.actions[name], clip = a.getClip(), b = this.bones
+        for (const n of ['Idle', 'Walk', 'Run']) this.actions[n].setEffectiveWeight(n === name ? 1 : 0)
+        const N = 120, feet = ['LeftToeBase', 'RightToeBase'].filter(n => b[n])
+        const p = new THREE.Vector3(), h = new THREE.Vector3(), fwd = new THREE.Vector3(0, 0, 1)
+        const samples = []
+        for (let i = 0; i <= N; i++) {
+            a.time = clip.duration * (i % N) / N
+            this.mixer.update(0)
+            this.model.updateMatrixWorld(true)
+            b.Hips.getWorldPosition(h)
+            samples.push(feet.map(n => { b[n].getWorldPosition(p); return [p.clone().sub(h).dot(fwd), p.y] }))
+        }
+        let low = Infinity
+        for (const s of samples) for (const [, y] of s) low = Math.min(low, y)
+        let dist = 0, time = 0
+        const dt = clip.duration / N
+        for (let i = 1; i <= N; i++) for (let f = 0; f < feet.length; f++) {
+            const [z0, y0] = samples[i - 1][f], [z1, y1] = samples[i][f]
+            if (Math.max(y0, y1) - low > 0.03 || z1 > z0) continue
+            dist += z0 - z1
+            time += dt
+        }
+        return time > 0 ? dist / time : 1.5
     }
 
     _bind() {
@@ -144,6 +250,7 @@ export class Player {
         this.visualY = this.pos.y
         this.ready = false
         this.camPos.copy(this.pos).add(new THREE.Vector3(0, 2.5, 4))
+        this.camCur = this.camDist
     }
 
     setActive(on) {
@@ -305,22 +412,26 @@ export class Player {
             cam.lookAt(cam.position.clone().add(dir))
             return
         }
-        const pivot = new THREE.Vector3(this.pos.x, this.visualY + 1.55, this.pos.z)
-        const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw))
+        const pivot = this._pivot.set(this.pos.x, this.visualY + 1.55, this.pos.z)
+        const right = this._right.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw))
         pivot.addScaledVector(right, 0.45)
-        const back = dir.clone().negate()
-        let dist = this.camDist
-        const hit = this.collision.raycast(pivot, back, dist + 0.3)
-        if (hit) dist = Math.max(0.35, hit.distance - 0.3)
-        const want = pivot.clone().addScaledVector(back, dist)
-        const k = hit ? 30 : 10
-        this.camPos.x = THREE.MathUtils.damp(this.camPos.x, want.x, k, dt)
-        this.camPos.y = THREE.MathUtils.damp(this.camPos.y, want.y, k, dt)
-        this.camPos.z = THREE.MathUtils.damp(this.camPos.z, want.z, k, dt)
-        if (this.camPos.distanceTo(pivot) > dist + 0.05) this.camPos.copy(pivot).addScaledVector(this.camPos.clone().sub(pivot).normalize(), dist)
-        cam.position.copy(this.camPos)
-        cam.lookAt(pivot.clone().addScaledVector(dir, 6))
-        if (this.model) this.model.visible = this.camPos.distanceTo(pivot) > 0.6
+        const back = this._back.copy(dir).negate()
+        const up = this._up.crossVectors(right, back).normalize()
+        const reach = this.camDist + 0.4
+        const hits = []
+        for (const [ox, oy] of CAM_RAYS) {
+            const o = this._rayO.copy(pivot).addScaledVector(right, ox).addScaledVector(up, oy)
+            const h = this.collision.raycastSolid(o, back, reach, isThin)
+            hits.push(h ? h.distance : Infinity)
+        }
+        hits.sort((a, b) => a - b)
+        const blocked = hits[2]
+        const target = blocked < reach ? THREE.MathUtils.clamp(blocked - 0.35, CAM_MIN, this.camDist) : this.camDist
+        this.camCur = THREE.MathUtils.damp(this.camCur, target, target < this.camCur ? 7 : 2.2, dt)
+        this.camBlocked = blocked
+        cam.position.copy(pivot).addScaledVector(back, this.camCur)
+        cam.lookAt(this._look.copy(pivot).addScaledVector(dir, 6))
+        if (this.model) this.model.visible = true
     }
 }
 

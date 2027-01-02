@@ -26,6 +26,8 @@ const RULES = [
     [/^(b2_stone2|b2_limestone)$/, { set: 'sidewalk', mode: 1, rough: 0.85, sat: 0.3, vary: 0.06, norm: 0.6, scale: 1.2, color: '#c9bea6' }],
     [/^(b2_roof|Roof)$/, { set: 'asphaltPatch', mode: 1, rough: 0.9, sat: 0.3, vary: 0.2 }],
     [/^(b2_slate|Slate)$/, { set: 'slate', mode: 1, rough: 0.8, sat: 0.5, vary: 0.12 }],
+    [/^b2_cornice/, { set: 'concrete', mode: 1, rough: 0.82, sat: 0.35, vary: 0.08, scale: 0.8 }],
+    [/^b2_entry$/, { set: 'concrete', mode: 1, rough: 0.55, sat: 0.6, vary: 0.05, scale: 0.5, norm: 0.3 }],
     [/^(b2_roof_white|WhiteRoof)$/, { set: 'concrete', mode: 1, rough: 0.75, sat: 0.2, vary: 0.08 }],
 ]
 

@@ -109,9 +109,11 @@ export class CollisionWorld {
         const out = new Float32Array(count * 3)
         const v = new THREE.Vector3()
         let k = 0, t0 = performance.now()
+        const ranges = []
         for (const o of meshes) {
             const g = o.geometry, pos = g.attributes.position, idx = g.index
             const n = idx ? idx.count : pos.count
+            ranges.push(this._meta(o, k / 9, n / 3))
             for (let i = 0; i < n; i++) {
                 v.fromBufferAttribute(pos, idx ? idx.getX(i) : i).applyMatrix4(o.matrixWorld)
                 out[k++] = v.x; out[k++] = v.y; out[k++] = v.z
@@ -124,7 +126,26 @@ export class CollisionWorld {
         for (let i = 0; i < count; i++) index[i] = i
         geo.setIndex(new THREE.BufferAttribute(index, 1))
         geo.computeBoundingBox()
+        geo.userData.ranges = ranges
         return geo
+    }
+
+    _meta(o, start, count) {
+        const kind = o.userData.kind || o.parent?.userData?.kind || ''
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox()
+        const b = this._box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)
+        const small = Math.max(b.max.x - b.min.x, b.max.z - b.min.z) < 1.6
+        return { start, end: start + count, name: o.name, parent: o.parent?.name || '', kind, mat: o.material?.name || '', small }
+    }
+
+    describe(hit) {
+        const r = hit?.entry?.geometry?.userData?.ranges
+        if (!r) return null
+        const idx = hit.entry.geometry.index
+        const f = idx ? Math.floor(idx.array[hit.faceIndex * 3] / 3) : hit.faceIndex
+        let lo = 0, hi = r.length - 1
+        while (lo < hi) { const m = (lo + hi + 1) >> 1; if (r[m].start <= f) lo = m; else hi = m - 1 }
+        return r[lo]
     }
 
     _merge(root, all = false) {
@@ -144,9 +165,11 @@ export class CollisionWorld {
         const out = new Float32Array(count * 3)
         const v = new THREE.Vector3()
         let k = 0
+        const ranges = []
         for (const o of meshes) {
             const g = o.geometry, pos = g.attributes.position, idx = g.index
             const n = idx ? idx.count : pos.count
+            ranges.push(this._meta(o, k / 9, n / 3))
             for (let i = 0; i < n; i++) {
                 const vi = idx ? idx.getX(i) : i
                 v.fromBufferAttribute(pos, vi).applyMatrix4(o.matrixWorld)
@@ -159,6 +182,7 @@ export class CollisionWorld {
         for (let i = 0; i < count; i++) index[i] = i
         geo.setIndex(new THREE.BufferAttribute(index, 1))
         geo.computeBoundingBox()
+        geo.userData.ranges = ranges
         return geo
     }
 
@@ -169,7 +193,27 @@ export class CollisionWorld {
         for (const e of this._all()) {
             if (!e.bvh) continue
             const hit = e.bvh.raycastFirst(this._ray, THREE.DoubleSide, 0, far)
-            if (hit && hit.distance <= far && (!best || hit.distance < best.distance)) best = hit
+            if (hit && hit.distance <= far && (!best || hit.distance < best.distance)) { best = hit; best.entry = e }
+        }
+        return best
+    }
+
+    raycastSolid(origin, dir, far, skip) {
+        this._ray.origin.copy(origin)
+        this._ray.direction.copy(dir)
+        let best = null
+        for (const e of this._all()) {
+            if (!e.bvh) continue
+            const hits = e.bvh.raycast(this._ray, THREE.DoubleSide, 0, far)
+            if (!hits.length) continue
+            hits.sort((a, b) => a.distance - b.distance)
+            for (const h of hits) {
+                if (best && h.distance >= best.distance) break
+                h.entry = e
+                if (skip(this.describe(h))) continue
+                best = h
+                break
+            }
         }
         return best
     }

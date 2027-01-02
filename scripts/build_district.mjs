@@ -18,6 +18,7 @@ import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer'
 import { Terrain, gradeTerrain, polyDistance } from './lib/terrain.mjs'
 import { SurfaceIndex } from './lib/surface.mjs'
 import { buildKerbs, buildMarkings, buildSkirts } from './lib/streetscape.mjs'
+import { buildFacades } from './lib/facades.mjs'
 
 const ROOT = path.dirname(path.dirname(new URL(import.meta.url).pathname))
 const SRC = process.argv[2] || path.join(os.homedir(), 'scratch/bu-models/bu_district.glb')
@@ -241,6 +242,17 @@ for (const p of parts) {
         for (let i = 0; i < P.length; i += 3) P[i + 1] += prof(P[i], P[i + 2])
     }
 }
+
+const KERB_LIFT = 0.15
+const facades = buildFacades({
+    osmParts, replaced,
+    glass: osmParts.find(p => /^windows/.test(p.name)).material,
+    entry: newMat('b2_entry', [0.09, 0.066, 0.05], 0.55),
+    cornice: [newMat('b2_cornice', [0.78, 0.75, 0.69], 0.8), newMat('b2_cornice2', [0.36, 0.35, 0.34], 0.8)],
+    groundAt: (x, z) => terrain.sample(x, z) + GROUND_TOL + 0.03 + KERB_LIFT,
+})
+for (const p of facades.parts) { if (/^windows/.test(p.name)) windowUVs(p); parts.push(p) }
+log('facades', JSON.stringify(facades.stats))
 
 const KERB = 0.15
 const isRoad = (p) => p.material.getName() === 'b2_road'

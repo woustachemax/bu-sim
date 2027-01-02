@@ -27,6 +27,8 @@ import { buildProps } from './world/props.js'
 import { Player } from './player/player.js'
 import { Boundary } from './world/boundary.js'
 import { buildSkyline } from './world/skyline.js'
+import { buildMarsh, MARSH_CUTS } from './world/marsh.js'
+import { Terraces } from './world/terraces.js'
 
 const $ = (s) => document.querySelector(s)
 const step = (pct, text) => { $('#loadFill').style.width = pct + '%'; $('#loadStep').textContent = text }
@@ -95,7 +97,7 @@ async function init() {
     const water = buildWater(data)
     const materials = new MaterialLibrary(renderer)
     await materials.load()
-    const streamer = new TileStreamer({ scene, renderer, waterMaterial: water.mesh.material, materials })
+    const streamer = new TileStreamer({ scene, renderer, waterMaterial: water.mesh.material, materials, cuts: MARSH_CUTS })
     const manifest = await streamer.init()
     const qs0 = new URLSearchParams(location.search)
     const focus0 = qs0.get('look') ? new THREE.Vector3(...qs0.get('look').split(',').map(Number)) : new THREE.Vector3(-40, 0, 20)
@@ -120,6 +122,10 @@ async function init() {
     const fal = chapelAxis.clone().addScaledVector(west, 7)
     const plazas = await buildPlazas({ heightAt, materials })
     scene.add(plazas.group)
+    const marsh = buildMarsh({ heightAt, materials, plazas, streamer, plazaRing: plazas.rings[0] })
+    scene.add(marsh.group)
+    const terraces = new Terraces({ scene, streamer, materials })
+    terraces.update(1)
     const memorial = await loadMemorial({ x: fal.x, z: fal.y, y: plazas.heightIn(fal.x, fal.y) ?? surfaceAt(streamer, fal.x, fal.y), yaw: Math.atan2(MARSH_FACING[0], MARSH_FACING[1]) })
     scene.add(memorial)
     const eggs = new EggSystem({ scene })
@@ -143,6 +149,7 @@ async function init() {
     const collision = new CollisionWorld(streamer)
     collision.addStatic(plazas.group)
     collision.addStatic(memorial)
+    collision.addStatic(marsh.group)
     for (const st of eggs.statics) collision.addStatic(st)
     const tb = [terrain.x0, terrain.z0, terrain.x0 + (terrain.nx - 1) * terrain.res, terrain.z0 + (terrain.nz - 1) * terrain.res]
     const skyline = buildSkyline({ inner: tb, heightAt, waterAt: (x, z) => ground.inWater(x, z), uniforms: materials.uniforms })
@@ -155,7 +162,7 @@ async function init() {
         citgo: landmarks.citgoPos, player, student: player.model, anims: player.clips, heightAt, materials, rhettModel: eggs.rhettSource, night: () => env.state.night })
     for (const st of eggs.statics.slice(staticsBefore)) collision.addStatic(st)
     player.onInteract = () => eggs.interact()
-    world = { data, buildings, ground, water, trees, trains, cars, landmarks, streamer, terrain, heightAt, manifest, collision, materials, plazas, memorial, eggs, player }
+    world = { data, buildings, ground, water, trees, trains, cars, landmarks, streamer, terrain, heightAt, manifest, collision, materials, plazas, memorial, eggs, player, terraces }
     buildIndex()
     buildLabels()
     buildPlaces()
@@ -299,7 +306,7 @@ function resolvePlace(place) {
     }
     if (place.special === 'plaza') return { x: world.landmarks.plaza.x, z: world.landmarks.plaza.z, h: 20 }
     if (place.special === 'citgo') return { x: world.landmarks.citgoPos.x, z: world.landmarks.citgoPos.z, h: 45 }
-    if (place.special === 'beach') return { x: world.landmarks.plaza.x - 60, z: world.landmarks.plaza.z - 150, h: 10 }
+    if (place.special === 'beach') return { x: world.landmarks.plaza.x - 15, z: world.landmarks.plaza.z - 95, h: 10 }
     if (place.special === 'road') {
         const r = world.data.roads.find(r => r.n === place.road && r.b)
         if (!r) return null
@@ -326,7 +333,11 @@ function buildPlaces() {
         if (!v) continue
         const li = document.createElement('li')
         li.innerHTML = `<span>${place.title}</span><small>${place.kind || ''}</small>`
-        li.onclick = () => { goToPlace(place) }
+        li.onclick = () => {
+            goToPlace(place)
+            $('#places').classList.remove('open')
+            $('#placesBtn').classList.remove('on')
+        }
         ul.appendChild(li)
     }
 }
@@ -335,8 +346,36 @@ function goToPlace(place) {
     const v = viewFor(place)
     if (!v) return
     flyTo(v.pos, v.target)
+    walkStart = walkSpotFor(place, v)
     $('#info').hidden = true
     world.buildings.uniforms.uSelected.value = v.p.rec ? v.p.rec.gid : -1
+}
+
+let walkStart = null
+function walkSpotFor(place, v) {
+    const { p, target } = v
+    let x = p.x, z = p.z
+    if (place.special === 'road') {
+        const r = world.data.roads.find(r => r.n === place.road && r.b)
+        const pts = pairs(r.p), cum = cumulative(pts)
+        ;[x, z] = sampleAt(pts, cum, cum.at(-1) * 0.04)
+        const [ax, az] = sampleAt(pts, cum, cum.at(-1) * 0.5)
+        return { x, z, yaw: Math.atan2(-(ax - x), -(az - z)) }
+    }
+    let dx = v.pos.x - target.x, dz = v.pos.z - target.z
+    const L = Math.hypot(dx, dz) || 1
+    dx /= L; dz /= L
+    const blocked = (x, z) => recordAt(x, z) || world.ground.inWater(x, z)
+    let s = place.special === 'plaza' ? 10 : 0, clear = 0
+    while (s < 260) {
+        if (blocked(x + dx * s, z + dz * s)) clear = 0
+        else if ((clear += 1) >= 4) break
+        s += 1
+    }
+    let back = place.special ? 2 : Math.min(28, Math.max(8, p.h * 0.3))
+    while (back > 2 && blocked(x + dx * (s + back), z + dz * (s + back))) back -= 2
+    x += dx * (s + back); z += dz * (s + back)
+    return { x, z, yaw: Math.atan2(-(p.x - x), -(p.z - z)) }
 }
 
 let touring = false
@@ -593,7 +632,8 @@ function setMode(m) {
     if (m === 'walk') {
         mode = 'walk'
         orbit.enabled = false
-        if (!player.pos.lengthSq()) player.spawn(SPAWN.pos.x, SPAWN.pos.z, null, 0)
+        if (walkStart) { player.spawn(walkStart.x, walkStart.z, null, walkStart.yaw); walkStart = null }
+        else if (!player.pos.lengthSq()) player.spawn(SPAWN.pos.x, SPAWN.pos.z, null, 0)
         player.setActive(true)
         camera.near = 0.1; camera.updateProjectionMatrix()
     } else {
@@ -652,6 +692,10 @@ function tick() {
     if (world) {
         const walking = mode === 'walk'
         if (walking) player.update(dt)
+        world.terraces.update(dt)
+        const fade = world.streamer.fade
+        fade.uFadeOn.value = walking && player.view === 'third' ? 1 : 0
+        if (walking) { fade.uFadeA.value.copy(camera.position); fade.uFadeB.value.set(player.pos.x, player.visualY + 1.2, player.pos.z) }
         else orbit.update()
         const focus = walking ? player.pos : orbit.target
         env.followTarget(focus)

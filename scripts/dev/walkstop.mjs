@@ -1,0 +1,16 @@
+import { chromium } from 'playwright'
+const out = process.argv[2] || 'shots/review/idle'
+const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--ignore-gpu-blocklist'] })
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+page.on('pageerror', (e) => console.log('pageerror', e.message))
+await page.goto('http://localhost:5199/?cam=1.5,0,40&look=1.5,0,0&mode=walk&noui&hour=13')
+await page.waitForFunction(() => window.__ready === true && window.__debug?.world?.player?.ready, null, { timeout: 120000 })
+await page.waitForTimeout(1500)
+await page.keyboard.down('KeyW'); await page.waitForTimeout(1500)
+await page.screenshot({ path: out + '_walking.png' })
+await page.keyboard.up('KeyW'); await page.waitForTimeout(1800)
+await page.evaluate(() => { const P = window.__debug.world.player; P.yawT = P.yaw + Math.PI * 0.8 })
+await page.waitForTimeout(1200)
+console.log(JSON.stringify(await page.evaluate(() => { const P = window.__debug.world.player; return { w: P.weights, sp: Math.hypot(P.vel.x, P.vel.z) } })))
+await page.screenshot({ path: out + '_stopped.png' })
+await browser.close()
