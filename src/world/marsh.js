@@ -8,6 +8,7 @@ const toWorld = (u, v) => [E.x * u + F.x * v, E.y * u + F.y * v]
 const toLocal = (x, z) => [E.x * x + E.y * z, F.x * x + F.y * z]
 
 const SEAL = [4.72, 10.48]
+const SEAL_R = 1.6
 const THEO_TOWER = { x: -31.5, z: 11.5, base: 28.2 }
 const CAS_TOWER = { x: 40.5, z: 23.2, base: 27.1 }
 const ARCADES = [
@@ -224,18 +225,74 @@ function wing(heightAt) {
     return { stone: mergeGeometries(stone.map(g => g.index ? g.toNonIndexed() : g)), dark: mergeGeometries(dark.map(g => { const n = g.index ? g.toNonIndexed() : g; n.deleteAttribute('uv'); return n })), y0: heightAt(cx, cz) + 0.35 }
 }
 
+function sealTexture(aniso) {
+    const N = 2048, c = document.createElement('canvas')
+    c.width = c.height = N
+    const g = c.getContext('2d'), r = N / 2
+    const disc = (rad, fill) => { g.beginPath(); g.arc(r, r, rad, 0, Math.PI * 2); g.fillStyle = fill; g.fill() }
+    const ring = (rad, w, stroke) => { g.beginPath(); g.arc(r, r, rad, 0, Math.PI * 2); g.lineWidth = w; g.strokeStyle = stroke; g.stroke() }
+    const bronze = g.createRadialGradient(r * 0.9, r * 0.8, r * 0.1, r, r, r)
+    bronze.addColorStop(0, '#a88a55'); bronze.addColorStop(1, '#7a6036')
+    disc(r, bronze)
+    ring(r - 22, 14, '#4a3a22')
+    ring(r - 300, 12, '#4a3a22')
+    const cream = '#efe3c2'
+    const arc = (text, rad, center, upright, size) => {
+        g.font = `600 ${size}px Georgia, 'Times New Roman', serif`
+        g.fillStyle = cream
+        g.textAlign = 'center'; g.textBaseline = 'middle'
+        const spacing = size * 0.12
+        const widths = [...text].map(ch => g.measureText(ch).width + spacing)
+        const total = widths.reduce((a, b) => a + b, 0) - spacing
+        let a = center - (upright ? -1 : 1) * total / 2 / rad
+        for (let i = 0; i < text.length; i++) {
+            const half = widths[i] / 2 / rad
+            a += (upright ? -1 : 1) * half
+            g.save()
+            g.translate(r + Math.cos(a) * rad, r + Math.sin(a) * rad)
+            g.rotate(a + (upright ? -Math.PI / 2 : Math.PI / 2))
+            g.fillText(text[i], 0, 0)
+            g.restore()
+            a += (upright ? -1 : 1) * half
+        }
+    }
+    arc('BOSTON UNIVERSITY', r - 162, -Math.PI / 2, false, 178)
+    arc('1839', r - 162, Math.PI / 2, true, 178)
+    g.fillStyle = cream
+    for (const a of [Math.PI * 0.08, Math.PI * 0.92]) {
+        g.save(); g.translate(r + Math.cos(a) * (r - 162), r + Math.sin(a) * (r - 162)); g.rotate(a)
+        g.beginPath()
+        for (let k = 0; k < 10; k++) { const rr = k % 2 ? 18 : 44, t = k * Math.PI / 5 - Math.PI / 2; g.lineTo(Math.cos(t) * rr, Math.sin(t) * rr) }
+        g.closePath(); g.fill(); g.restore()
+    }
+    disc(r - 318, '#9b1c22')
+    ring(r - 318, 16, cream)
+    ring(r - 360, 6, cream)
+    g.fillStyle = cream
+    g.font = `700 640px Georgia, 'Times New Roman', serif`
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic'
+    const m = g.measureText('BU')
+    g.fillText('BU', r, r + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2)
+    const t = new THREE.CanvasTexture(c)
+    t.colorSpace = THREE.SRGBColorSpace
+    t.anisotropy = aniso
+    t.minFilter = THREE.LinearMipmapLinearFilter
+    t.generateMipmaps = true
+    return t
+}
+
 function pavingMaterial(materials, plazaRing) {
     const base = materials.world('marsh_paving', new THREE.Color('#bba69a'), { set: 'sidewalk', mode: 0, rough: 0.72, sat: 0.55, vary: 0.1, scale: 1.2, norm: 0.55 })
     const m = base.clone()
     const brick = materials.sets.brickPave
     const ring = plazaRing.map(([x, z]) => new THREE.Vector2(...toLocal(x - SEAL[0], z - SEAL[1])))
     while (ring.length < 8) ring.push(ring.at(-1).clone())
-    const u = { uBrick: { value: brick.map }, uRing: { value: ring.slice(0, 8) }, uRingN: { value: Math.min(8, plazaRing.length) } }
+    const u = { uSeal: { value: sealTexture(materials.aniso) }, uBrick: { value: brick.map }, uRing: { value: ring.slice(0, 8) }, uRingN: { value: Math.min(8, plazaRing.length) } }
     const prev = base.onBeforeCompile
     m.onBeforeCompile = (sh, r) => {
         prev(sh, r)
         Object.assign(sh.uniforms, u)
-        sh.fragmentShader = 'uniform sampler2D uBrick;\nuniform vec2 uRing[8];\nuniform int uRingN;\n' + sh.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        sh.fragmentShader = 'uniform sampler2D uSeal;\nuniform sampler2D uBrick;\nuniform vec2 uRing[8];\nuniform int uRingN;\n' + sh.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
             vec2 sp = vBW.xz - vec2(${SEAL[0].toFixed(2)}, ${SEAL[1].toFixed(2)});
             vec2 q = vec2(dot(sp, vec2(${E.x}, ${E.y})), dot(sp, vec2(${F.x}, ${F.y})));
             float edge = 1e3;
@@ -257,6 +314,7 @@ function pavingMaterial(materials, plazaRing) {
             float border = step(edge, 1.6);
             float inner = step(abs(edge - 2.6), 0.18);
             float isBrick = max(max(spoke, max(ring2, ring3)), border) * (1.0 - step(rr, 2.55));
+            ring1 *= step(${(SEAL_R + 0.2).toFixed(2)}, rr);
             float grey = max(ring1, inner) * (1.0 - isBrick);
             vec2 sg = fract(q / 1.25);
             float joint = 1.0 - step(0.025, min(min(sg.x, 1.0 - sg.x), min(sg.y, 1.0 - sg.y)));
@@ -269,8 +327,14 @@ function pavingMaterial(materials, plazaRing) {
             br = mix(vec3(brl), br, 1.15) * vec3(1.18, 0.82, 0.74);
             vec3 col = mix(gran, br, isBrick);
             col = mix(col, vec3(0.34, 0.33, 0.33) * (0.9 + 0.2 * bHash(cell + 3.0)), grey);
+            float sealIn = 1.0 - smoothstep(${SEAL_R.toFixed(2)} - fwidth(rr), ${SEAL_R.toFixed(2)}, rr);
+            vec2 suv = vec2(0.5 + q.x / ${(2 * SEAL_R).toFixed(2)}, 0.5 - q.y / ${(2 * SEAL_R).toFixed(2)});
+            vec3 sealC = texture2D(uSeal, suv).rgb;
+            float rim = smoothstep(${SEAL_R.toFixed(2)}, ${(SEAL_R + 0.02).toFixed(2)}, rr) * (1.0 - smoothstep(${(SEAL_R + 0.14).toFixed(2)}, ${(SEAL_R + 0.16).toFixed(2)}, rr));
+            col = mix(col, vec3(0.2, 0.18, 0.16), rim);
+            col = mix(col, sealC, sealIn);
             diffuseColor.rgb = col;
-            roughnessFactor = mix(roughnessFactor, 0.88, isBrick);`)
+            roughnessFactor = mix(mix(roughnessFactor, 0.88, isBrick), 0.42, sealIn);`)
     }
     m.customProgramCacheKey = () => 'marshPaving'
     m.name = 'marsh_paving'
@@ -346,6 +410,7 @@ export function buildMarsh({ heightAt, materials, plazas, streamer, plazaRing })
             group.add(bed)
         })
         for (const im of [trunk, leaf, stems]) { im.castShadow = true; im.receiveShadow = true; im.userData.kind = 'trees'; im.computeBoundingSphere(); group.add(im) }
+        streamer.addTrunks(TREES.map(([x, z]) => { const y = (plazas?.heightIn(x, z) ?? heightAt(x, z) + 0.3) - 0.1; return { x, z, r: 0.36, y0: y - 0.5, y1: y + 4 } }))
     }
     return { group }
 }

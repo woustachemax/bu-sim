@@ -1,0 +1,12 @@
+import { chromium } from 'playwright'
+const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--ignore-gpu-blocklist'] })
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
+await page.goto('http://localhost:5199/?cam=-25.7,0,39&look=-25.7,0,20&mode=walk&noui&hour=16.5')
+await page.waitForFunction(() => window.__ready === true && window.__debug?.world?.player?.ready, null, { timeout: 120000 })
+await page.waitForTimeout(1500)
+await page.keyboard.down('KeyW'); await page.waitForTimeout(3500)
+const r = await page.evaluate(() => { const P = window.__debug.world.player; return { pos: P.pos.toArray().map(v => +v.toFixed(2)), distToTrunk: +Math.hypot(P.pos.x + 25.7, P.pos.z - 34.2).toFixed(2), speed: +Math.hypot(P.vel.x, P.vel.z).toFixed(2) } })
+await page.screenshot({ path: 'shots/review/s3_trunk_block.png' })
+await page.keyboard.up('KeyW')
+console.log(JSON.stringify(r))
+await browser.close()

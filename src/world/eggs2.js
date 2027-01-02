@@ -21,28 +21,6 @@ const signTex = (text, { bg = '#1d1d1d', fg = '#f3ead8', font = 'bold 150px Geor
     c.fillText(text, w / 2, h / 2 + 6)
 })
 
-function sealTexture() {
-    return tex(1024, 1024, (c, w) => {
-        const r = w / 2
-        c.fillStyle = '#6f5a3c'; c.beginPath(); c.arc(r, r, r - 4, 0, Math.PI * 2); c.fill()
-        c.strokeStyle = '#d8c79f'; c.lineWidth = 18
-        for (const k of [r - 24, r - 150, r - 170]) { c.beginPath(); c.arc(r, r, k, 0, Math.PI * 2); c.stroke() }
-        c.fillStyle = '#e9dcb6'; c.font = 'bold 86px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'
-        const arcText = (txt, rad, start, dir) => {
-            const step = 0.115 * dir
-            let a = start - step * (txt.length - 1) / 2
-            for (const ch of txt) {
-                c.save(); c.translate(r + Math.cos(a) * rad, r + Math.sin(a) * rad); c.rotate(a + Math.PI / 2 * dir); c.fillText(ch, 0, 0); c.restore()
-                a += step
-            }
-        }
-        arcText('BOSTON UNIVERSITY', r - 88, -Math.PI / 2, 1)
-        arcText('1839', r - 88, Math.PI / 2, -1)
-        c.fillStyle = '#8f1d1d'; c.beginPath(); c.arc(r, r, r - 190, 0, Math.PI * 2); c.fill()
-        c.fillStyle = '#e9dcb6'; c.font = 'bold 260px Georgia, serif'; c.fillText('BU', r, r + 10)
-    })
-}
-
 function rockGeometry(seed) {
     const g = new THREE.IcosahedronGeometry(1, 4)
     const p = g.attributes.position, v = new THREE.Vector3()
@@ -133,12 +111,7 @@ export async function addMoreEggs(sys, ctx) {
 
     const sealPos = new THREE.Vector2(marsh.origin[0], marsh.origin[1]).addScaledVector(new THREE.Vector2(...marsh.facing), 9)
     const sy = (plazas.heightIn(sealPos.x, sealPos.y) ?? surfaceAt(sealPos.x, sealPos.y)) + 0.012
-    const seal = new THREE.Mesh(new THREE.CircleGeometry(1.5, 64), new THREE.MeshStandardMaterial({ map: sealTexture(), roughness: 0.35, metalness: 0.55 }))
-    seal.rotation.x = -Math.PI / 2
-    seal.rotation.z = Math.atan2(marsh.facing[0], marsh.facing[1])
-    seal.position.set(sealPos.x, sy, sealPos.y)
-    seal.receiveShadow = true
-    sys.add({ id: 'seal', caption: 'You stepped on the seal. Good luck graduating in four years.', pos: seal.position.clone(), radius: 1.45, object: seal })
+    sys.add({ id: 'seal', caption: 'You stepped on the seal. Good luck graduating in four years.', pos: new THREE.Vector3(sealPos.x, sy, sealPos.y), radius: 1.45, object: null })
 
     const rb = new THREE.Vector3(175.6, 0, -56.4)
     rb.y = surfaceAt(rb.x, rb.z)

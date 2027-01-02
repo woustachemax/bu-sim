@@ -29,6 +29,9 @@ import { Boundary } from './world/boundary.js'
 import { buildSkyline } from './world/skyline.js'
 import { buildMarsh, MARSH_CUTS } from './world/marsh.js'
 import { Terraces } from './world/terraces.js'
+import { buildSurfaces } from './world/surfaces.js'
+import { buildPedestrians } from './world/pedestrians.js'
+import { Ambience } from './world/ambience.js'
 
 const $ = (s) => document.querySelector(s)
 const step = (pct, text) => { $('#loadFill').style.width = pct + '%'; $('#loadStep').textContent = text }
@@ -36,7 +39,9 @@ const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(
 
 // ------------------------------------------------------------------ renderer
 const canvas = $('canvas.webgl')
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' })
+const clipControl = (() => { const gl = document.createElement('canvas').getContext('webgl2'); const ok = !!gl?.getExtension('EXT_clip_control'); gl?.getExtension('WEBGL_lose_context')?.loseContext(); return ok })()
+const DEPTH = new URLSearchParams(location.search).get('depth') || (clipControl ? 'rev' : 'log')
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: DEPTH === 'log', reversedDepthBuffer: DEPTH === 'rev', powerPreference: 'high-performance' })
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 renderer.setSize(window.innerWidth, window.innerHeight)
 renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -108,7 +113,10 @@ async function init() {
     await nextFrame()
     const trains = buildTrains(ground.trainPaths, heightAt)
     scene.add(trains.group)
-    const cars = buildCars(ground.roadPaths, 320, heightAt, { models: await loadCarModels() })
+    const carModels = await loadCarModels()
+    const cars = buildCars(ground.roadPaths, 320, heightAt, { models: carModels, visibleParked: 170 })
+    const surfaces = buildSurfaces({ data, heightAt, materials, records: buildings.records, parked: cars.parkedList, models: carModels.length })
+    scene.add(surfaces.group)
     scene.add(cars.mesh)
     const props = buildProps({ roadPaths: ground.roadPaths, heightAt })
     scene.add(props.group)
@@ -162,7 +170,8 @@ async function init() {
         citgo: landmarks.citgoPos, player, student: player.model, anims: player.clips, heightAt, materials, rhettModel: eggs.rhettSource, night: () => env.state.night })
     for (const st of eggs.statics.slice(staticsBefore)) collision.addStatic(st)
     player.onInteract = () => eggs.interact()
-    world = { data, buildings, ground, water, trees, trains, cars, landmarks, streamer, terrain, heightAt, manifest, collision, materials, plazas, memorial, eggs, player, terraces }
+    const pedestrians = await buildPedestrians({ scene, data, heightAt, collision, clip: player.clips.stroll, stride: player.stride.Stroll, extra: plazaWalks(plazas.rings[0]) })
+    world = { data, buildings, ground, water, trees, trains, cars, surfaces, pedestrians, ambience: new Ambience({ roads: data.roads }), landmarks, streamer, terrain, heightAt, manifest, collision, materials, plazas, memorial, eggs, player, terraces }
     buildIndex()
     buildLabels()
     buildPlaces()
@@ -194,6 +203,7 @@ async function init() {
         setMode('walk')
         await world.collision.buildNow(player.pos)
     }
+    document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode))
     window.__debug = { renderer, scene, camera, world, ao, composer }
     window.__debug.pick = (px, py) => {
         const rc = new THREE.Raycaster()
@@ -209,6 +219,19 @@ async function init() {
 }
 
 const MARSH_FACING = [-0.1648, 0.9863]
+function plazaWalks(ring) {
+    if (!ring) return []
+    const n = ring.length, c = ring.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n], [0, 0])
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+    const inset = (p) => [p[0] + (c[0] - p[0]) * 0.12, p[1] + (c[1] - p[1]) * 0.12]
+    const out = []
+    for (let i = 0; i < n; i++) {
+        const a = inset(ring[i]), b = inset(mid(ring[(i + Math.floor(n / 2)) % n], ring[(i + Math.floor(n / 2) + 1) % n]))
+        out.push([a, c, b])
+    }
+    for (let i = 0; i < n; i++) out.push([inset(mid(ring[i], ring[(i + 1) % n])), inset(mid(ring[(i + 2) % n], ring[(i + 3) % n]))])
+    return out
+}
 let terrainHeight = null
 const SURFACE_KINDS = new Set(['ground', 'terrain', 'skirt', 'kerb'])
 const downRay = new THREE.Raycaster()
@@ -422,7 +445,7 @@ function buildLabels() {
     const landmarkNames = new Set(PLACES.map(p => p.building).filter(Boolean))
     for (const [name, r] of byName) {
         const y = world.heightAt(r.cx, r.cz) + r.h + 4
-        labelLayer.add({ name: shortName(name), pos: new THREE.Vector3(r.cx, y, r.cz), landmark: landmarkNames.has(name), onClick: () => select(r, true) })
+        labelLayer.add({ name: shortName(name), pos: new THREE.Vector3(r.cx, y, r.cz), landmark: landmarkNames.has(name), onClick: () => select(r, true), ring: r.ring, base: world.heightAt(r.cx, r.cz), h: r.h })
     }
     const citgo = world.landmarks.citgoPos.clone().setY(world.landmarks.citgoPos.y + 14)
     const plaza = world.landmarks.plaza.clone().setY(world.heightAt(world.landmarks.plaza.x, world.landmarks.plaza.z) + 14)
@@ -476,7 +499,7 @@ function updateLabels(dt) {
     if (!labelLayer) return
     frameNo++
     const walking = mode === 'walk'
-    labelLayer.update(dt, { enabled: labelsOn && !walking && !document.body.classList.contains('noui'), frame: frameNo })
+    labelLayer.update(dt, { enabled: labelsOn && !document.body.classList.contains('noui'), frame: frameNo, walking })
     if (walking) labelLayer.setCaption(world.eggs.captionFor(player.pos) || walkPlaceName(), dt)
     else if (labelLayer.cap.shown) labelLayer.clearCaption()
 }
@@ -712,6 +735,8 @@ function tick() {
         world.trains.update(simDt, env.state.night)
         world.cars.update(simDt, camera.position, env.state.night)
         world.landmarks.update(t, env.state.night, focus)
+        world.pedestrians.update(simDt, focus, walking || camera.position.y < 220)
+        world.ambience.update(dt, camera.position, env.state.night)
         world.eggs.update(dt, t, walking ? player.pos : camera.position, env.state.night)
         if (!walking) { boundary.pullTarget(orbit.target, camera, dt); world.collision.radius = 420; world.collision.update(camera.position.y < 150 ? camera.position : orbit.target) }
         updateLabels(dt)

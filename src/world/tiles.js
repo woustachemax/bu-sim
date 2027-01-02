@@ -2,6 +2,8 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 
+const TRUNK_CELL = 6
+
 export class TileStreamer {
     constructor({ scene, renderer, waterMaterial, materials = null, loadRadius = 1100, unloadRadius = 1450, maxConcurrent = 4, detailRadius = 320, cuts = [] }) {
         Object.assign(this, { scene, renderer, waterMaterial, materials, loadRadius, unloadRadius, maxConcurrent, detailRadius, cuts })
@@ -14,7 +16,52 @@ export class TileStreamer {
         this.pickables = new Set()
         this.aniso = renderer.capabilities.getMaxAnisotropy()
         this.onChange = null
+        this.trunkGrid = new Map()
         this.fade = { uFadeA: { value: new THREE.Vector3() }, uFadeB: { value: new THREE.Vector3() }, uFadeOn: { value: 0 } }
+    }
+
+    _trunkKey(x, z) { return Math.floor(x / TRUNK_CELL) * 100000 + Math.floor(z / TRUNK_CELL) }
+
+    addTrunks(list) {
+        for (const tr of list) {
+            const k = this._trunkKey(tr.x, tr.z)
+            if (!this.trunkGrid.has(k)) this.trunkGrid.set(k, [])
+            this.trunkGrid.get(k).push(tr)
+        }
+    }
+
+    removeTrunks(list) {
+        for (const tr of list) {
+            const a = this.trunkGrid.get(this._trunkKey(tr.x, tr.z))
+            const i = a ? a.indexOf(tr) : -1
+            if (i >= 0) a.splice(i, 1)
+        }
+    }
+
+    trunksNear(x, z, out = []) {
+        out.length = 0
+        const cx = Math.floor(x / TRUNK_CELL), cz = Math.floor(z / TRUNK_CELL)
+        for (let i = cx - 1; i <= cx + 1; i++) for (let j = cz - 1; j <= cz + 1; j++) {
+            const a = this.trunkGrid.get(i * 100000 + j)
+            if (a) for (const tr of a) out.push(tr)
+        }
+        return out
+    }
+
+    trunksOf(im) {
+        const g = im.geometry
+        if (!g.boundingBox) g.computeBoundingBox()
+        const bb = g.boundingBox, h = bb.max.y - bb.min.y, pos = g.attributes.position
+        let r = 0
+        for (let i = 0; i < pos.count; i++) if (pos.getY(i) < bb.min.y + h * 0.12) r = Math.max(r, Math.hypot(pos.getX(i), pos.getZ(i)))
+        const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), out = []
+        for (let i = 0; i < im.count; i++) {
+            im.getMatrixAt(i, m)
+            m.premultiply(im.matrixWorld).decompose(p, q, sc)
+            if (sc.x < 0.01) continue
+            out.push({ x: p.x, z: p.z, r: Math.max(0.12, r * sc.x * 0.9), y0: p.y + bb.min.y * sc.y, y1: p.y + (bb.min.y + h * 0.6) * sc.y })
+        }
+        return out
     }
 
     fadeFoliage(mat, k = 1) {
@@ -33,10 +80,11 @@ export class TileStreamer {
             sh.fragmentShader = 'varying vec3 vFW;\nuniform vec3 uFadeA;\nuniform vec3 uFadeB;\nuniform float uFadeOn;\n' + sh.fragmentShader.replace('void main() {', `void main() {
                 if (uFadeOn > 0.5) {
                     vec3 ab = uFadeB - uFadeA;
-                    float t = clamp(dot(vFW - uFadeA, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0);
+                    float tr = dot(vFW - uFadeA, ab) / max(dot(ab, ab), 1e-4);
+                    float t = clamp(tr, 0.0, 1.0);
                     float d = length(vFW - (uFadeA + ab * t));
-                    ${k === 'solid' ? `float keep = max(smoothstep(0.45, 0.95, d), smoothstep(0.8, 0.96, t)) * smoothstep(0.25, 0.8, length(vFW - uFadeA));` : `float r = mix(1.6, 2.6, t) * ${(+k).toFixed(2)};
-                    float keep = smoothstep(r * 0.55, r, d) * smoothstep(0.6, 2.2, length(vFW - uFadeA));`}
+                    ${k === 'solid' ? `float keep = max(smoothstep(0.45, 0.95, d), smoothstep(0.8, 0.96, t)) * smoothstep(0.25, 0.8, length(vFW - uFadeA));` : `float r = mix(0.9, 1.4, t) * ${(+k).toFixed(2)};
+                    float keep = tr < -0.05 || tr > 0.92 ? 1.0 : smoothstep(r * 0.5, r, d) * smoothstep(0.3, 1.1, length(vFW - uFadeA));`}
                     float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
                     if (keep < 0.999 && dither > keep) discard;
                 }`)
@@ -79,10 +127,8 @@ export class TileStreamer {
                 const dv = this._dist(t, viewer)
                 const near = dv < this.detailRadius
                 if (near !== t.detailsOn) { t.detailsOn = near; for (const o of t.details) o.visible = near }
-                const shade = dv < 40
+                const shade = dv < 400
                 if (shade !== t.treeShadows) { t.treeShadows = shade; for (const o of t.trees) o.castShadow = shade }
-                const show = dv < 900
-                if (show !== t.treesOn) { t.treesOn = show; for (const o of t.trees) o.visible = show }
             }
             const d = t.always ? 0 : this._dist(t, focus)
             if (t.state === 'loaded' && d > this.unloadRadius) this._unload(t)
@@ -107,7 +153,10 @@ export class TileStreamer {
             root.updateMatrixWorld(true)
             root.traverse((o) => { this._prepare(o); if (o.userData.detail) t.details.push(o); if (o.isInstancedMesh) t.trees.push(o) })
             t.detailsOn = true
+            t.trunks = []
+            for (const o of t.trees) if (/trunk/i.test(o.material?.name || '')) t.trunks.push(...this.trunksOf(o))
             if (t.state === 'loading') {
+                this.addTrunks(t.trunks)
                 this.group.add(root)
                 t.root = root
                 t.state = 'loaded'
@@ -180,7 +229,7 @@ export class TileStreamer {
         if (kind === 'markings' || kind === 'kerb' || kind === 'props' || kind === 'skirt') o.userData.detail = true
         if (o.isInstancedMesh) { o.castShadow = true; o.frustumCulled = true; o.computeBoundingSphere() }
         if (this.materials) this.materials.replace(o)
-        if (kind === 'trees' && o.material) this.fadeFoliage(o.material, /leaf/i.test(o.material.name) ? 1 : 0.45)
+        if (kind === 'trees' && o.material) { if (/leaf/i.test(o.material.name)) this.fadeFoliage(o.material, 1) }
         else if (o.material && !o.isInstancedMesh && !['terrain', 'ground', 'water', 'markings', 'kerb', 'skirt'].includes(kind) && o.material !== this.waterMaterial) this.fadeFoliage(o.material, 'solid')
         const m = o.material
         if (m) {
@@ -191,6 +240,7 @@ export class TileStreamer {
     }
 
     _unload(t) {
+        if (t.trunks) { this.removeTrunks(t.trunks); t.trunks = null }
         if (!t.root) { t.state = 'idle'; return }
         this.group.remove(t.root)
         t.root.traverse((o) => {

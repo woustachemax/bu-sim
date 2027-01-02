@@ -5,9 +5,11 @@ const STEP = 1 / 120
 const GRAVITY = -24
 const RADIUS = 0.32
 const HEIGHT = 1.78
-const WALK = 1.55, RUN = 5.6, JUMP = 6.0
+const WALK = 2.1, RUN = 5.6, JUMP = 6.0
+const BRISK = { Hips: 1.25, LeftUpLeg: 1.34, RightUpLeg: 1.34, LeftLeg: 1.18, RightLeg: 1.18, LeftFoot: 1.15, RightFoot: 1.15, LeftToeBase: 1.1, RightToeBase: 1.1, Spine02: 1.2, Spine01: 1.2, Spine: 1.15, LeftArm: 1.3, RightArm: 1.3, LeftForeArm: 1.15, RightForeArm: 1.15 }
 const UP = new THREE.Vector3(0, 1, 0)
 const CAM_MIN = 1.15
+const FOLLOW_WAIT = 2000, FOLLOW_RATE = 0.9, FOLLOW_MAX = 0.6
 const CAM_RAYS = [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.24], [0, -0.24]]
 const THIN = /free_at_last|flock|rhett|bench|lamp|post|pole|rail|fence|sign|bollard|bike|hydrant|chair|towel|leaf|trunk|iron|bed/i
 const isThin = (m) => !m || m.small || ['props', 'trees', 'foliage', 'label', 'bed'].includes(m.kind) || THIN.test(m.parent) || THIN.test(m.name) || THIN.test(m.mat)
@@ -74,7 +76,7 @@ export class Player {
             return c
         }
         const find = (n) => gltf.animations.find(a => a.name.toLowerCase() === n)
-        const built = { Idle: this._idleClip(model), Walk: inPlace(find('walk')), Run: inPlace(find('run')) }
+        const built = { Idle: this._idleClip(model), Walk: brisk(inPlace(find('walk'))), Run: inPlace(find('run')) }
         built.Idle.name = 'Idle'; built.Walk.name = 'Walk'; built.Run.name = 'Run'
         this.model = model
         this.group.add(model)
@@ -87,14 +89,22 @@ export class Player {
             this.actions[n] = a
         }
         const toe0 = this._lowest('Idle')
-        for (const n of ['Walk', 'Run']) {
+        this._groundPerKey('Walk', built.Walk)
+        const stroll = inPlace(find('walk'))
+        stroll.name = 'Stroll'
+        this.actions.Stroll = this.mixer.clipAction(stroll)
+        this.actions.Stroll.play()
+        this._groundPerKey('Stroll', stroll)
+        for (const n of ['Run']) {
             const dy = (this._lowest(n) - toe0) / this.bones.Hips.parent.getWorldScale(new THREE.Vector3()).y
             const t = built[n].tracks.find(t => /Hips\.position$/.test(t.name))
             if (t) for (let i = 1; i < t.values.length; i += 3) t.values[i] -= dy
         }
-        this.stride = { Walk: this._stride('Walk'), Run: this._stride('Run') }
+        this.stride = { Walk: this._stride('Walk'), Run: this._stride('Run'), Stroll: this._stride('Stroll') }
+        this.actions.Stroll.stop()
+        delete this.actions.Stroll
         this.weights = { Idle: 1, Walk: 0, Run: 0 }
-        this.clips = { run: built.Run, idle: built.Idle, walk: built.Walk }
+        this.clips = { run: built.Run, idle: built.Idle, walk: built.Walk, stroll }
         for (const n of ['Idle', 'Walk', 'Run']) this.actions[n].setEffectiveWeight(n === 'Idle' ? 1 : 0).time = 0
         this.mixer.update(0)
         model.updateMatrixWorld(true)
@@ -162,9 +172,32 @@ export class Player {
         return new THREE.AnimationClip('Idle', T, tracks)
     }
 
+    _groundPerKey(name, clip) {
+        const a = this.actions[name], b = this.bones, p = new THREE.Vector3()
+        const t = clip.tracks.find(t => /Hips\.position$/.test(t.name))
+        if (!t) return
+        for (const n of Object.keys(this.actions)) this.actions[n].setEffectiveWeight(n === 'Idle' ? 1 : 0)
+        a.time = 0; this.actions.Idle.time = 0
+        this.mixer.update(0); this.model.updateMatrixWorld(true)
+        const heel = b.LeftFoot.getWorldPosition(p).y - b.LeftToeBase.getWorldPosition(new THREE.Vector3()).y
+        const rest = Math.min(b.LeftToeBase.getWorldPosition(p).y, b.RightToeBase.getWorldPosition(p).y)
+        const scale = b.Hips.parent.getWorldScale(new THREE.Vector3()).y
+        for (const n of Object.keys(this.actions)) this.actions[n].setEffectiveWeight(n === name ? 1 : 0)
+        const low = []
+        for (const time of t.times) {
+            a.time = time
+            this.mixer.update(0)
+            this.model.updateMatrixWorld(true)
+            let m = Infinity
+            for (const side of ['Left', 'Right']) m = Math.min(m, b[side + 'ToeBase'].getWorldPosition(p).y, b[side + 'Foot'].getWorldPosition(p).y - heel)
+            low.push(m)
+        }
+        low.forEach((m, i) => { t.values[i * 3 + 1] -= (m - rest) / scale })
+    }
+
     _lowest(name) {
         const a = this.actions[name], clip = a.getClip(), b = this.bones
-        for (const n of ['Idle', 'Walk', 'Run']) this.actions[n].setEffectiveWeight(n === name ? 1 : 0)
+        for (const n of Object.keys(this.actions)) this.actions[n].setEffectiveWeight(n === name ? 1 : 0)
         const p = new THREE.Vector3()
         let lo = Infinity
         for (let i = 0; i < 32; i++) {
@@ -180,7 +213,7 @@ export class Player {
 
     _stride(name) {
         const a = this.actions[name], clip = a.getClip(), b = this.bones
-        for (const n of ['Idle', 'Walk', 'Run']) this.actions[n].setEffectiveWeight(n === name ? 1 : 0)
+        for (const n of Object.keys(this.actions)) this.actions[n].setEffectiveWeight(n === name ? 1 : 0)
         const N = 120, feet = ['LeftToeBase', 'RightToeBase'].filter(n => b[n])
         const p = new THREE.Vector3(), h = new THREE.Vector3(), fwd = new THREE.Vector3(0, 0, 1)
         const samples = []
@@ -217,6 +250,7 @@ export class Player {
         document.addEventListener('mousemove', (e) => {
             if (!this.active || document.pointerLockElement !== this.dom) return
             this.yawT -= e.movementX * 0.0022
+            if (e.movementX || e.movementY) { this.lastMouse = performance.now(); this.mouseMoved = true }
             this.pitchT = THREE.MathUtils.clamp(this.pitchT - e.movementY * 0.0022, -1.2, 0.9)
         })
         this.dom.addEventListener('click', () => { if (this.active && document.pointerLockElement !== this.dom) this.dom.requestPointerLock?.() })
@@ -246,6 +280,7 @@ export class Player {
         this.pos.set(x, gy + 0.2, z)
         this.vel.set(0, 0, 0)
         this.yaw = this.yawT = yaw
+        this.moveYawSet = false
         this.facing = yaw + Math.PI
         this.visualY = this.pos.y
         this.ready = false
@@ -270,6 +305,7 @@ export class Player {
             this.visualY = this.pos.y
             this.ready = true
         }
+        this._follow(dt)
         this.acc = Math.min(this.acc + dt, 0.1)
         if (this.sitting) {
             this.acc = 0
@@ -280,16 +316,38 @@ export class Player {
         this._camera(dt)
     }
 
-    _wish() {
+    _axes() {
         const k = this.keys
         let f = 0, s = 0
         if (k.KeyW || k.ArrowUp) f += 1
         if (k.KeyS || k.ArrowDown) f -= 1
         if (k.KeyD || k.ArrowRight) s += 1
         if (k.KeyA || k.ArrowLeft) s -= 1
+        return [f, s]
+    }
+
+    _follow(dt) {
+        const [f, s] = this._axes()
+        const sig = f * 3 + s
+        const latch = f > 0 && s !== 0
+        if (!latch || sig !== this.moveSig || this.mouseMoved || !this.moveYawSet) { this.moveYaw = this.yaw; this.moveSig = sig; this.moveYawSet = true }
+        this.mouseMoved = false
+        const idle = performance.now() - (this.lastMouse ?? -1e9) > FOLLOW_WAIT
+        const sp = Math.hypot(this.vel.x, this.vel.z)
+        if (this.view !== 'third' || !idle || f <= 0 || !s || sp < 0.5 || this.sitting) return
+        const heading = this.moveYaw + Math.atan2(-s, f)
+        let d = heading - this.yawT
+        d = Math.atan2(Math.sin(d), Math.cos(d))
+        const step = Math.sign(d) * Math.min(Math.abs(d) * (1 - Math.exp(-FOLLOW_RATE * dt)), FOLLOW_MAX * dt)
+        this.yawT += step
+    }
+
+    _wish() {
+        const [f, s] = this._axes()
         const v = new THREE.Vector3()
         if (!f && !s) return v
-        const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw)
+        const yaw = this.moveYawSet ? this.moveYaw : this.yaw
+        const fx = -Math.sin(yaw), fz = -Math.cos(yaw)
         v.set(fx * f - fz * s, 0, fz * f + fx * s)
         return v.normalize()
     }
@@ -342,6 +400,7 @@ export class Player {
         }
         const delta = this.seg.start.clone().sub(start0)
         this.pos.add(delta)
+        this._trunks()
         const grounded = delta.y > Math.abs(dt * this.vel.y) * 0.25
         if (grounded) { if (this.vel.y < 0) this.vel.y = 0 }
         else if (delta.lengthSq() > 1e-10) {
@@ -357,6 +416,21 @@ export class Player {
         if (onGround) this.jumpT = 0
         this.wasGround = onGround
         this.onGround = onGround
+    }
+
+    _trunks() {
+        const st = this.collision.streamer
+        if (!st?.trunksNear) return
+        for (const tr of st.trunksNear(this.pos.x, this.pos.z, this._near || (this._near = []))) {
+            if (this.pos.y > tr.y1 || this.pos.y + HEIGHT < tr.y0) continue
+            const dx = this.pos.x - tr.x, dz = this.pos.z - tr.z, d = Math.hypot(dx, dz), min = tr.r + RADIUS
+            if (d >= min) continue
+            const nx = d > 1e-5 ? dx / d : 1, nz = d > 1e-5 ? dz / d : 0
+            this.pos.x = tr.x + nx * min
+            this.pos.z = tr.z + nz * min
+            const into = this.vel.x * nx + this.vel.z * nz
+            if (into < 0) { this.vel.x -= nx * into; this.vel.z -= nz * into }
+        }
     }
 
     _animate(dt) {
@@ -433,6 +507,34 @@ export class Player {
         cam.lookAt(this._look.copy(pivot).addScaledVector(dir, 6))
         if (this.model) this.model.visible = true
     }
+}
+
+function brisk(clip) {
+    const c = clip.clone()
+    const q = new THREE.Quaternion(), m = new THREE.Quaternion(), d = new THREE.Quaternion(), inv = new THREE.Quaternion(), axis = new THREE.Vector3()
+    for (const t of c.tracks) {
+        const [bone, prop] = t.name.split('.')
+        const k = BRISK[bone]
+        if (!k || prop !== 'quaternion') continue
+        const v = t.values, n = v.length / 4
+        const sum = [0, 0, 0, 0]
+        m.fromArray(v, 0)
+        for (let i = 0; i < n; i++) { q.fromArray(v, i * 4); const s = q.dot(m) < 0 ? -1 : 1; for (let j = 0; j < 4; j++) sum[j] += v[i * 4 + j] * s }
+        m.set(sum[0], sum[1], sum[2], sum[3]).normalize()
+        inv.copy(m).invert()
+        for (let i = 0; i < n; i++) {
+            q.fromArray(v, i * 4)
+            d.copy(inv).multiply(q)
+            if (d.w < 0) d.set(-d.x, -d.y, -d.z, -d.w)
+            const ang = 2 * Math.acos(Math.min(1, d.w)), sn = Math.sqrt(Math.max(0, 1 - d.w * d.w))
+            if (sn < 1e-6) continue
+            axis.set(d.x / sn, d.y / sn, d.z / sn)
+            d.setFromAxisAngle(axis, ang * k)
+            q.copy(m).multiply(d)
+            q.toArray(v, i * 4)
+        }
+    }
+    return c
 }
 
 function dampAngle(a, b, k, dt) {

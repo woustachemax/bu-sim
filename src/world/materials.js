@@ -24,7 +24,8 @@ const RULES = [
     [/^(b2_brick|b2_brick2|b2_brick3)$/, { set: 'brick', mode: 1, rough: 0.88, sat: 0.9, vary: 0.14 }],
     [/^(b2_concrete|b2_concrete_dk|Concrete|TanConcrete|CreamPaint|b2_tan|b2_white|b2_steel)$/, { set: 'concrete', mode: 1, rough: 0.88, sat: 0.6, vary: 0.1 }],
     [/^(b2_stone2|b2_limestone)$/, { set: 'sidewalk', mode: 1, rough: 0.85, sat: 0.3, vary: 0.06, norm: 0.6, scale: 1.2, color: '#c9bea6' }],
-    [/^(b2_roof|Roof)$/, { set: 'asphaltPatch', mode: 1, rough: 0.9, sat: 0.3, vary: 0.2 }],
+    [/^b2_roof$/, { set: 'asphaltPatch', mode: 1, rough: 0.9, sat: 0.3, vary: 0.12, roofTint: true }],
+    [/^Roof$/, { set: 'asphaltPatch', mode: 1, rough: 0.9, sat: 0.3, vary: 0.2 }],
     [/^(b2_slate|Slate)$/, { set: 'slate', mode: 1, rough: 0.8, sat: 0.5, vary: 0.12 }],
     [/^b2_cornice/, { set: 'concrete', mode: 1, rough: 0.82, sat: 0.35, vary: 0.08, scale: 0.8 }],
     [/^b2_entry$/, { set: 'concrete', mode: 1, rough: 0.55, sat: 0.6, vary: 0.05, scale: 0.5, norm: 0.3 }],
@@ -95,7 +96,8 @@ export class MaterialLibrary {
         }
         m.onBeforeCompile = (sh) => {
             Object.assign(sh.uniforms, u)
-            sh.vertexShader = 'varying vec3 vBW;\nuniform float uTexScale;\nuniform int uMode;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+            sh.vertexShader = 'varying vec3 vBW;\nuniform float uTexScale;\nuniform int uMode;\n' + (r.roofTint ? '#ifndef USE_UV1\nattribute vec2 uv1;\n#endif\nvarying vec2 vRoof;\n' : '') + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+                ${r.roofTint ? 'vRoof = uv1;' : ''}
                 vec4 bw = vec4(transformed, 1.0);
                 #ifdef USE_INSTANCING
                 bw = instanceMatrix * bw;
@@ -116,12 +118,19 @@ export class MaterialLibrary {
                 #ifdef USE_ROUGHNESSMAP
                 vRoughnessMapUv = buv;
                 #endif`)
-            sh.fragmentShader = 'varying vec3 vBW;\nuniform float uSat;\nuniform float uVar;\nuniform vec3 uAvgD;\n' + (r.patch ? 'uniform sampler2D uPatch;\n' : '') + NOISE + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+            sh.fragmentShader = 'varying vec3 vBW;\nuniform float uSat;\nuniform float uVar;\nuniform vec3 uAvgD;\n' + (r.roofTint ? 'varying vec2 vRoof;\n' : '') + (r.patch ? 'uniform sampler2D uPatch;\n' : '') + NOISE + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
                 vec3 btx = diffuseColor.rgb / max(diffuse, vec3(1e-3));
                 float bl = dot(btx, vec3(0.2126, 0.7152, 0.0722));
                 diffuseColor.rgb = diffuse * mix(vec3(bl), btx, uSat) / max(uAvgD, vec3(0.02));
                 float bv = bNoise(vBW.xz * 0.045 + vBW.y * 0.03) * 0.65 + bNoise(vBW.xz * 0.21 + 7.3) * 0.35;
                 diffuseColor.rgb *= 1.0 + uVar * (bv - 0.5) * 2.0;
+                ${r.roofTint ? `
+                if (vRoof.y > 0.5) {
+                    float rid = vRoof.x;
+                    vec3 roofC = rid < 0.42 ? vec3(0.8, 0.8, 0.78) : rid < 0.66 ? vec3(0.6, 0.6, 0.58) : rid < 0.8 ? vec3(0.52, 0.48, 0.41) : rid < 0.92 ? vec3(0.4, 0.4, 0.4) : vec3(0.22, 0.22, 0.23);
+                    float rl = dot(btx, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uAvgD, vec3(0.2126, 0.7152, 0.0722)), 0.02);
+                    diffuseColor.rgb = roofC * mix(1.0, rl, 0.35) * (1.0 + 0.5 * uVar * (bv - 0.5));
+                }` : ''}
                 ${r.patch ? `
                 vec2 pc = floor(vBW.xz / vec2(11.0, 6.0));
                 float ph = bHash(pc);
@@ -138,7 +147,7 @@ export class MaterialLibrary {
                 float oil = smoothstep(0.55, 0.9, bNoise(vBW.xz * vec2(0.9, 0.25)));
                 diffuseColor.rgb *= 1.0 - 0.18 * oil;` : ''}`)
         }
-        m.customProgramCacheKey = () => 'world' + r.mode + (r.patch ? 'p' : '')
+        m.customProgramCacheKey = () => 'world' + r.mode + (r.patch ? 'p' : '') + (r.roofTint ? 'r' : '')
         m.userData.shared = true
         this.cache.set(key, m)
         return m
